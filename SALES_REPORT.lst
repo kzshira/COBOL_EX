@@ -1,0 +1,229 @@
+GnuCOBOL 3.2.0          C:\COBOL\SALES_REPORT.CBL                                     水 12 17 2025 14:46:14  Page 0001
+
+LINE    PG/LN  A...B............................................................SEQUENCE
+
+000001         IDENTIFICATION DIVISION.
+000002         PROGRAM-ID. SALES-REPORT.
+000003         AUTHOR. GEMINI-AI.
+000004
+000005        ****************************************************************
+000006        * 1. 環境部: ファイル入出力の定義                             *
+000007        ****************************************************************
+000008         ENVIRONMENT DIVISION.
+000009         INPUT-OUTPUT SECTION.
+000010         FILE-CONTROL.
+000011             SELECT SALES-INPUT-FILE ASSIGN TO 'SALES.DAT'
+000012                 ORGANIZATION IS LINE SEQUENTIAL.  *> 行順ファイル
+000013             SELECT REPORT-OUTPUT-FILE ASSIGN TO 'REPORT.PRT'.
+000014
+000015        ****************************************************************
+000016        * 2. データ部: 変数、ファイルレイアウト、作業域の定義         *
+000017        ****************************************************************
+000018         DATA DIVISION.
+000019         FILE SECTION.
+000020        * 入力ファイル（トランザクション）のレコード定義
+000021         FD  SALES-INPUT-FILE.
+000022         01  SALES-REC.
+000023             05  IN-SHOP-CODE    PIC X(3).  *> 店舗コード (キー項目)
+000024             05  IN-PRODUCT-ID   PIC X(5).  *> 商品ID
+000025             05  IN-SALES-AMOUNT PIC 9(7).  *> 売上金額 (7桁整数)
+000026             05  FILLER          PIC X(65). *> 残りの空き領域
+000027
+000028        * 出力ファイル（レポート）のレコード定義
+000029         FD  REPORT-OUTPUT-FILE.
+000030         01  REPORT-LINE         PIC X(80).
+000031
+000032         WORKING-STORAGE SECTION.
+000033        * フラグ変数
+000034         01  WS-FLAGS.
+000035             05  WS-EOF-FLAG         PIC X(1) VALUE 'N'.
+000036                 88  END-OF-FILE     VALUE 'Y'.
+000037
+000038        * 集計用変数
+000039         01  WS-TOTAL-AREAS.
+000040             05  WS-PREV-SHOP-CODE   PIC X(3).      *> 前回処理した店舗コード
+000041             05  WS-SHOP-SUBTOTAL    PIC 9(10)V99.  *> 店舗別小計
+000042             05  WS-GRAND-TOTAL      PIC 9(13)V99.  *> 全体合計
+000043
+000044        * 印字行の定義
+000045         01  REPORT-HEADER.
+000046             05  PIC X(20) VALUE SPACES.
+000047             05  PIC X(25) VALUE 'SALES REPORT - DAILY'.
+000048
+000049        *01  DETAIL-LINE.
+000050        *    05  PIC X(5) VALUE SPACES.
+000051        *    05  DL-SHOP-CODE        PIC X(3).
+000052        *    05  PIC X(5) VALUE SPACES.
+GnuCOBOL 3.2.0          C:\COBOL\SALES_REPORT.CBL                                     水 12 17 2025 14:46:14  Page 0002
+
+LINE    PG/LN  A...B............................................................SEQUENCE
+
+000053        *    05  DL-PRODUCT-ID       PIC X(5).
+000054        *    05  PIC X(10) VALUE SPACES.
+000055        *    05  DL-SALES-AMOUNT     PIC Z(9)9.
+000056
+000057         01  SUBTOTAL-LINE.
+000058             05  PIC X(10) VALUE SPACES.
+000059             05  PIC X(13) VALUE 'SUBTOTAL FOR'.
+000060             05  SL-SHOP-CODE        PIC X(3).
+000061             05  PIC X(5) VALUE SPACES.
+000062             05  SL-SUBTOTAL-AMOUNT  PIC Z,ZZZ,ZZ9.99.
+000063
+000064         01  GRANDTOTAL-LINE.
+000065             05  PIC X(10) VALUE SPACES.
+000066             05  PIC X(15) VALUE 'GRAND TOTAL:'.
+000067             05  PIC X(5) VALUE SPACES.
+000068             05  GL-TOTAL-AMOUNT     PIC ZZ,ZZZ,ZZZ,ZZ9.99.
+000069
+000070        ****************************************************************
+000071        * 3. 手続き部: 処理ロジックの記述                             *
+000072        ****************************************************************
+000073         PROCEDURE DIVISION.
+000074         MAIN-LOGIC SECTION.
+000075        * メインルーチン
+000076             DISPLAY "START PROGRAM".
+000077             PERFORM 100-INITIALIZE-RTN.
+000078
+000079             PERFORM 200-READ-AND-PROCESS-RTN
+000080                 UNTIL END-OF-FILE.
+000081
+000082             PERFORM 300-FINAL-BREAK-RTN.
+000083
+000084             PERFORM 900-TERMINATE-RTN.
+000085
+000086             STOP RUN.
+000087
+000088        ****************************************************************
+000089        * 100: 初期設定ルーチン
+000090        ****************************************************************
+000091         100-INITIALIZE-RTN.
+000092             OPEN INPUT SALES-INPUT-FILE
+000093                  OUTPUT REPORT-OUTPUT-FILE.
+000094
+000095             WRITE REPORT-LINE FROM REPORT-HEADER
+000096                 AFTER ADVANCING PAGE.
+000097
+000098             PERFORM 210-READ-SALES-RTN.
+000099             MOVE IN-SHOP-CODE TO WS-PREV-SHOP-CODE.  *> 最初のキーを保持.
+000100
+000101        ****************************************************************
+000102        * 200: メイン処理ループ（レコードを読み込み続ける）
+000103        ****************************************************************
+000104         200-READ-AND-PROCESS-RTN.
+GnuCOBOL 3.2.0          C:\COBOL\SALES_REPORT.CBL                                     水 12 17 2025 14:46:14  Page 0003
+
+LINE    PG/LN  A...B............................................................SEQUENCE
+
+000105        * 制御ブレイクの判定
+000106             IF IN-SHOP-CODE NOT = WS-PREV-SHOP-CODE
+000107                 PERFORM 400-SHOP-BREAK-RTN
+000108             END-IF.
+000109
+000110        * 個別レコードの処理
+000111             PERFORM 500-PROCESS-RECORD-RTN.
+000112
+000113        * 次のレコードを読み込む
+000114             PERFORM 210-READ-SALES-RTN.
+000115
+000116        ****************************************************************
+000117        * 210: 入力ファイルからレコードを読み込む
+000118        ****************************************************************
+000119         210-READ-SALES-RTN.
+000120             READ SALES-INPUT-FILE
+000121                 AT END MOVE 'Y' TO WS-EOF-FLAG.
+000122
+000123        ****************************************************************
+000124        * 300: 最終ブレイク処理（ファイルの終端に達した後、最後の小計を印字）
+000125        ****************************************************************
+000126         300-FINAL-BREAK-RTN.
+000127             PERFORM 400-SHOP-BREAK-RTN.
+000128
+000129        * 全体合計の印字
+000130             MOVE WS-GRAND-TOTAL TO GL-TOTAL-AMOUNT.
+000131             WRITE REPORT-LINE FROM GRANDTOTAL-LINE
+000132                 AFTER ADVANCING 2 LINES.
+000133
+000134        ****************************************************************
+000135        * 400: 店舗ブレイク処理（小計を印字し、合計をリセット）
+000136        ****************************************************************
+000137         400-SHOP-BREAK-RTN.
+000138             MOVE WS-PREV-SHOP-CODE TO SL-SHOP-CODE.
+000139             MOVE WS-SHOP-SUBTOTAL TO SL-SUBTOTAL-AMOUNT.
+000140             WRITE REPORT-LINE FROM SUBTOTAL-LINE
+000141                 AFTER ADVANCING 1 LINE.
+000142
+000143        * 小計領域のリセットとキー項目の更新
+000144             MOVE ZEROS TO WS-SHOP-SUBTOTAL.
+000145             MOVE IN-SHOP-CODE TO WS-PREV-SHOP-CODE.
+000146
+000147        ****************************************************************
+000148        * 500: 個別レコード処理（金額を加算し、詳細行を印字）
+000149        ****************************************************************
+000150         500-PROCESS-RECORD-RTN.
+000151        * 金額の加算
+000152             ADD IN-SALES-AMOUNT TO WS-SHOP-SUBTOTAL.
+000153             ADD IN-SALES-AMOUNT TO WS-GRAND-TOTAL.
+000154
+000155        * 詳細行の印字
+000156          *>    MOVE IN-SHOP-CODE TO DL-SHOP-CODE.
+GnuCOBOL 3.2.0          C:\COBOL\SALES_REPORT.CBL                                     水 12 17 2025 14:46:14  Page 0004
+
+LINE    PG/LN  A...B............................................................SEQUENCE
+
+000157          *>    MOVE IN-PRODUCT-ID TO DL-PRODUCT-ID.
+000158          *>    MOVE IN-SALES-AMOUNT TO DL-SALES-AMOUNT.
+000159          *>    WRITE REPORT-LINE FROM DETAIL-LINE AFTER ADVANCING 1 LINE.
+000160
+000161        ****************************************************************
+000162        * 900: 終了処理ルーチン
+000163        ****************************************************************
+000164         900-TERMINATE-RTN.
+000165             CLOSE SALES-INPUT-FILE
+000166                   REPORT-OUTPUT-FILE.
+GnuCOBOL 3.2.0          C:\COBOL\SALES_REPORT.CBL                                     水 12 17 2025 14:46:14  Page 0005
+
+NAME                           DEFINED                                    REFERENCES
+
+SALES-INPUT-FILE               11       21      92      120     165                                            x4
+SALES-REC                      22     referenced by child
+IN-SHOP-CODE                   23       99      106     145                                                    x3
+IN-PRODUCT-ID                  24     not referenced
+IN-SALES-AMOUNT                25       152     153                                                            x2
+
+REPORT-OUTPUT-FILE             13       29     *93     *95     *131    *140     166                            x6
+REPORT-LINE                    30      *95     *131    *140                                                    x3
+
+WS-FLAGS                       34     referenced by child
+WS-EOF-FLAG                    35      *121                                                                    x1
+END-OF-FILE                    36       80                                                                     x1
+WS-TOTAL-AREAS                 39     referenced by child
+WS-PREV-SHOP-CODE              40      *99      106     138    *145                                            x4
+WS-SHOP-SUBTOTAL               41       139    *144    *152                                                    x3
+WS-GRAND-TOTAL                 42       130    *153                                                            x2
+REPORT-HEADER                  45       95                                                                     x1
+SUBTOTAL-LINE                  57       140                                                                    x1
+SL-SHOP-CODE                   60      *138                                                                    x1
+SL-SUBTOTAL-AMOUNT             62      *139                                                                    x1
+GRANDTOTAL-LINE                64       131                                                                    x1
+GL-TOTAL-AMOUNT                68      *130                                                                    x1
+
+GnuCOBOL 3.2.0          C:\COBOL\SALES_REPORT.CBL                                     水 12 17 2025 14:46:14  Page 0006
+
+LABEL                          DEFINED                                    REFERENCES
+
+E SALES__REPORT                74
+S MAIN-LOGIC                   74     not referenced
+P 100-INITIALIZE-RTN           91       77                                                                     x1
+P 200-READ-AND-PROCESS-RTN     104      79                                                                     x1
+P 210-READ-SALES-RTN           119      98      114                                                            x2
+P 300-FINAL-BREAK-RTN          126      82                                                                     x1
+P 400-SHOP-BREAK-RTN           137      107     127                                                            x2
+P 500-PROCESS-RECORD-RTN       150      111                                                                    x1
+P 900-TERMINATE-RTN            164      84                                                                     x1
+GnuCOBOL 3.2.0          C:\COBOL\SALES_REPORT.CBL                                     水 12 17 2025 14:46:14  Page 0007
+
+command line:
+  C:\msys64\ucrt64\bin\cobc.exe -x -g -T SALES_REPORT.lst -X -ftcmd -o C:\COBOL/SALES_REPORT.exe
++ C:\COBOL\SALES_REPORT.CBL
+0 warnings in compilation group
+0 errors in compilation group

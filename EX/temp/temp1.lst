@@ -1,0 +1,40 @@
+GnuCOBOL 3.2.0          temp1.cbl                                                     水 2 18 2026 13:45:58  Page 0001
+
+LINE    PG/LN  A...B............................................................SEQUENCE
+
+000001         IDENTIFICATION DIVISION.
+000002         PROGRAM-ID. SIMPLE-CALC.
+000003
+000004         DATA DIVISION.
+000005         WORKING-STORAGE SECTION.
+000006         01 WK-NUM          PIC 9(10).
+000007        * 合計値
+000008         01 TOTAL-SUM       PIC 9(12) VALUE 0.
+000009
+000010         PROCEDURE DIVISION.
+000011         MAIN-LOGIC.
+000012
+000013             MOVE  1  TO WK-NUM
+000014             EVALUATE WK-NUM
+000015                 WHEN 1
+000016                 WHEN 2
+000017                   DISPLAY "WK-NUM=2"
+000018             END-EVALUATE
+000019
+000020             STOP RUN.
+GnuCOBOL 3.2.0          temp1.cbl                                                     水 2 18 2026 13:45:58  Page 0002
+
+NAME                           DEFINED                                    REFERENCES
+
+WK-NUM                         6       *13      14                                                             x2
+TOTAL-SUM                      8      not referenced
+
+GnuCOBOL 3.2.0          temp1.cbl                                                     水 2 18 2026 13:45:58  Page 0003
+
+LABEL                          DEFINED                                    REFERENCES
+
+E SIMPLE__CALC                 11
+P MAIN-LOGIC                   11     not referenced
+
+0 warnings in compilation group
+0 errors in compilation group

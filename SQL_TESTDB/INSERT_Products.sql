@@ -1,0 +1,35 @@
+SET IDENTITY_INSERT Products ON;
+
+INSERT INTO Products (ProductID, ProductName, Category, Stock, UpdatedAt) VALUES
+(1, 'ノートPC A', 'PC', 120, GETDATE()),
+(2, 'ノートPC B', 'PC', 80, GETDATE()),
+(3, 'ゲーミングPC X', 'PC', 50, GETDATE()),
+(4, 'スマホ S1', 'スマホ', 200, GETDATE()),
+(5, 'スマホ S2', 'スマホ', 150, GETDATE()),
+(6, 'タブレット T1', 'タブレット', 100, GETDATE()),
+(7, 'タブレット T2', 'タブレット', 90, GETDATE()),
+(8, 'イヤホン E1', '周辺機器', 300, GETDATE()),
+(9, 'イヤホン E2', '周辺機器', 250, GETDATE()),
+(10, 'キーボード K1', '周辺機器', 180, GETDATE()),
+(11, 'マウス M1', '周辺機器', 200, GETDATE()),
+(12, 'モニター 24"', 'モニター', 120, GETDATE()),
+(13, 'モニター 27"', 'モニター', 100, GETDATE()),
+(14, 'プリンター P1', 'プリンター', 60, GETDATE()),
+(15, 'プリンター P2', 'プリンター', 40, GETDATE()),
+(16, '外付けSSD 1TB', 'ストレージ', 150, GETDATE()),
+(17, '外付けHDD 2TB', 'ストレージ', 100, GETDATE()),
+(18, 'USBメモリ 64GB', 'ストレージ', 300, GETDATE()),
+(19, 'ルーター R1', 'ネットワーク', 80, GETDATE()),
+(20, 'ルーター R2', 'ネットワーク', 70, GETDATE()),
+(21, 'Webカメラ W1', '周辺機器', 150, GETDATE()),
+(22, 'ヘッドセット H1', '周辺機器', 120, GETDATE()),
+(23, 'スピーカー SP1', '周辺機器', 110, GETDATE()),
+(24, 'スピーカー SP2', '周辺機器', 90, GETDATE()),
+(25, 'スマートウォッチ SW1', 'ウェアラブル', 130, GETDATE()),
+(26, 'スマートウォッチ SW2', 'ウェアラブル', 110, GETDATE()),
+(27, 'ドローン D1', 'ドローン', 40, GETDATE()),
+(28, 'ドローン D2', 'ドローン', 30, GETDATE()),
+(29, 'VRゴーグル VR1', 'VR', 50, GETDATE()),
+(30, 'VRゴーグル VR2', 'VR', 40, GETDATE());
+
+SET IDENTITY_INSERT Products OFF;

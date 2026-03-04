@@ -1,0 +1,57 @@
+GnuCOBOL 3.2.0          C:\COBOL\EX\EX10_CALC.CBL                                     火 12 23 2025 16:56:09  Page 0001
+
+LINE    PG/LN  A...B............................................................SEQUENCE
+
+000001         IDENTIFICATION DIVISION.
+000002         PROGRAM-ID. EX10_CALC.
+000003
+000004         DATA DIVISION.
+000005         WORKING-STORAGE SECTION.
+000006         01  TAX-RATE       PIC V99 VALUE .10.
+000007
+000008         LINKAGE SECTION.
+000009        * 呼び出し元から渡されるデータを受け取る場所
+000010         01  LS-QTY         PIC 9(04).
+000011         01  LS-UNIT-PRICE  PIC 9(06).
+000012         01  LS-AMOUNT      PIC 9(09).
+000013         01  LS-TAX         PIC 9(09).
+000014
+000015         PROCEDURE DIVISION USING LS-QTY LS-UNIT-PRICE LS-AMOUNT LS-TAX.
+000016         MAIN-RTN.
+error: executable program requested but PROCEDURE/ENTRY has USING clause
+000017        * 金額 = 数量 × 単価
+000018             COMPUTE LS-AMOUNT = LS-QTY * LS-UNIT-PRICE.
+000019        * 消費税 = 金額 × 10%
+000020             COMPUTE LS-TAX = LS-AMOUNT * TAX-RATE.
+000021
+000022        * 呼び出し元に制御を戻す（サブプログラムでは必須）
+000023             GOBACK.
+000024
+GnuCOBOL 3.2.0          C:\COBOL\EX\EX10_CALC.CBL                                     火 12 23 2025 16:56:09  Page 0002
+
+NAME                           DEFINED                                    REFERENCES
+
+TAX-RATE                       6        20                                                                     x1
+
+LS-QTY                         10      *15      18                                                             x2
+LS-UNIT-PRICE                  11      *15      18                                                             x2
+LS-AMOUNT                      12      *15     *18      20                                                     x3
+LS-TAX                         13      *15     *20                                                             x2
+
+GnuCOBOL 3.2.0          C:\COBOL\EX\EX10_CALC.CBL                                     火 12 23 2025 16:56:09  Page 0003
+
+LABEL                          DEFINED                                    REFERENCES
+
+E EX10_CALC                    16
+P MAIN-RTN                     16     not referenced
+GnuCOBOL 3.2.0          C:\COBOL\EX\EX10_CALC.CBL                                     火 12 23 2025 16:56:09  Page 0004
+
+command line:
+  C:\msys64\ucrt64\bin\cobc.exe -x -T EX10_CALC.lst -X -ftcmd -o EX10_CALC.exe C:\COBOL\EX\EX10_CALC.CBL
+
+Error/Warning summary:
+
+C:\COBOL\EX\EX10_CALC.CBL:16: error: executable program requested but PROCEDURE/ENTRY has USING clause
+
+0 warnings in compilation group
+1 error in compilation group

@@ -1,0 +1,131 @@
+GnuCOBOL 3.2.0          C:\COBOL\EX\EX8.CBL                                           火 12 23 2025 09:34:10  Page 0001
+
+LINE    PG/LN  A...B............................................................SEQUENCE
+
+000001         IDENTIFICATION DIVISION.
+000002         PROGRAM-ID. MATCHING-SAMPLE.
+000003
+000004         ENVIRONMENT DIVISION.
+000005         INPUT-OUTPUT SECTION.
+000006         FILE-CONTROL.
+000007           SELECT M-FILE ASSIGN TO "master.txt"
+000008             ORGANIZATION LINE SEQUENTIAL.
+000009           SELECT T-FILE ASSIGN TO "trans.txt"
+000010             ORGANIZATION LINE SEQUENTIAL.
+000011           SELECT R-FILE ASSIGN TO "result.txt"
+000012             ORGANIZATION LINE SEQUENTIAL.
+000013
+000014         DATA DIVISION.
+000015         FILE SECTION.
+000016         FD M-FILE.
+000017         01 M-REC.
+000018           03 M-ID       PIC X(03).
+000019           03 M-NAME     PIC X(10).
+000020         FD T-FILE.
+000021         01 T-REC.
+000022           03 T-ID       PIC X(03).
+000023           03 T-QTY      PIC 9(06).
+000024         FD R-FILE.
+000025         01 R-REC        PIC X(40).
+000026
+000027         WORKING-STORAGE SECTION.
+000028         01 M-EOF        PIC 9(01) VALUE 0.
+000029         01 T-EOF        PIC 9(01) VALUE 0.
+000030        * 終端を判定するための上限値
+000031         01 HIGH-ID      PIC X(03) VALUE "999".
+000032
+000033         01 RESULT-LINE.
+000034           03 R-ID       PIC X(03).
+000035           03 FILLER     PIC X(02) VALUE ": ".
+000036           03 R-NAME     PIC X(10).
+000037           03 FILLER     PIC X(02) VALUE "  ".
+000038           03 R-QTY      PIC ZZZ,ZZ9.
+000039
+000040         PROCEDURE DIVISION.
+000041         MAIN-RTN.
+000042             OPEN INPUT M-FILE T-FILE OUTPUT R-FILE.
+000043
+000044        *    最初の1件のREAD
+000045             PERFORM M-READ.
+000046             PERFORM T-READ.
+000047
+000048        *    両方のファイルが終わるまでループ
+000049             PERFORM UNTIL M-EOF = 1 AND T-EOF = 1
+000050               EVALUATE TRUE
+000051        *        キー一致
+000052                 WHEN M-ID = T-ID
+GnuCOBOL 3.2.0          C:\COBOL\EX\EX8.CBL                                           火 12 23 2025 09:34:10  Page 0002
+
+LINE    PG/LN  A...B............................................................SEQUENCE
+
+000053                   MOVE M-ID     TO R-ID
+000054                   MOVE M-NAME   TO R-NAME
+000055                   MOVE T-QTY    TO R-QTY
+000056                   WRITE R-REC FROM RESULT-LINE
+000057                   PERFORM T-READ
+000058        *        マスタの方が小さいので次のマスタへ
+000059                 WHEN M-ID < T-ID
+000060                   PERFORM M-READ
+000061        *        トランの方が小さい(トランにマッチするマスタが無い)
+000062                 WHEN M-ID > T-ID
+000063                   MOVE T-ID     TO R-ID
+000064                   MOVE "UNKNOWN"    TO R-NAME
+000065                   MOVE T-QTY    TO R-QTY
+000066                   WRITE R-REC FROM RESULT-LINE
+000067                   PERFORM T-READ
+000068               END-EVALUATE
+000069             END-PERFORM.
+000070
+000071             CLOSE M-FILE T-FILE R-FILE.
+000072             STOP RUN.
+000073
+000074         M-READ.
+000075             READ M-FILE AT END
+000076               MOVE 1        TO M-EOF
+000077               MOVE HIGH-ID  TO M-ID
+000078             END-READ.
+000079
+000080         T-READ.
+000081             READ T-FILE AT END
+000082               MOVE 1        TO T-EOF
+000083               MOVE HIGH-ID  TO T-ID
+000084             END-READ.
+GnuCOBOL 3.2.0          C:\COBOL\EX\EX8.CBL                                           火 12 23 2025 09:34:10  Page 0003
+
+NAME                           DEFINED                                    REFERENCES
+
+M-FILE                         7        16      42      71      75                                             x4
+M-REC                          17     referenced by child
+M-ID                           18       52      53      59      62     *77                                     x5
+M-NAME                         19       54                                                                     x1
+
+T-FILE                         9        20      42      71      81                                             x4
+T-REC                          21     referenced by child
+T-ID                           22       52      59      62      63     *83                                     x5
+T-QTY                          23       55      65                                                             x2
+
+R-FILE                         11       24     *42     *56     *66      71                                     x5
+R-REC                          25      *56     *66                                                             x2
+
+M-EOF                          28       49     *76                                                             x2
+T-EOF                          29       49     *82                                                             x2
+HIGH-ID                        31       77      83                                                             x2
+RESULT-LINE                    33       56      66                                                             x2
+R-ID                           34      *53     *63                                                             x2
+R-NAME                         36      *54     *64                                                             x2
+R-QTY                          38      *55     *65                                                             x2
+
+GnuCOBOL 3.2.0          C:\COBOL\EX\EX8.CBL                                           火 12 23 2025 09:34:10  Page 0004
+
+LABEL                          DEFINED                                    REFERENCES
+
+E MATCHING__SAMPLE             41
+P MAIN-RTN                     41     not referenced
+P M-READ                       74       45      60                                                             x2
+P T-READ                       80       46      57      67                                                     x3
+GnuCOBOL 3.2.0          C:\COBOL\EX\EX8.CBL                                           火 12 23 2025 09:34:10  Page 0005
+
+command line:
+  C:\msys64\ucrt64\bin\cobc.exe -x -T EX8.lst -X -ftcmd -o EX8.exe C:\COBOL\EX\EX8.CBL
+0 warnings in compilation group
+0 errors in compilation group

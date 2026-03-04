@@ -1,0 +1,166 @@
+GnuCOBOL 3.2.0          C:\COBOL\EX\EX09\EX9.CBL                                      月 1 26 2026 16:12:17  Page 0001
+
+LINE    PG/LN  A...B............................................................SEQUENCE
+
+000001        * マスタ参照：商品コードから商品名を取得（マッチング処理）
+000002        * 在庫更新；マスタの在庫数から売り上げの数量を減算する
+000003        * レポート作成：カテゴリごとに売り上げの小計を出力する
+000004        *                            （コントロールブレイク）
+000005         IDENTIFICATION DIVISION.
+000006         PROGRAM-ID. MINI-SYSTEM.
+000007
+000008         ENVIRONMENT DIVISION.
+000009         INPUT-OUTPUT SECTION.
+000010         FILE-CONTROL.
+000011           SELECT M-FILE ASSIGN TO "master9.txt"
+000012             ORGANIZATION LINE SEQUENTIAL.
+000013           SELECT T-FILE ASSIGN TO "trans9.txt"
+000014             ORGANIZATION LINE SEQUENTIAL.
+000015           SELECT R-FILE ASSIGN TO "report9.txt"
+000016             ORGANIZATION LINE SEQUENTIAL.
+000017
+000018         DATA DIVISION.
+000019         FILE SECTION.
+000020         FD M-FILE.
+000021         01 M-REC.
+000022           03 M-ID       PIC X(03).
+000023           03 M-NAME     PIC X(10).
+000024           03 M-CAT      PIC X(01).  *> カテゴリ
+000025           03 M-STK      PIC 9(04).  *> 在庫数
+000026         FD T-FILE.
+000027         01 T-REC.
+000028           03 T-ID       PIC X(03).
+000029           03 T-QTY      PIC 9(04).
+000030         FD R-FILE.
+000031         01 R-REC        PIC X(50).
+000032
+000033         WORKING-STORAGE SECTION.
+000034         01 FLAGS.
+000035           03 M-EOF      PIC 9(01) VALUE 0.
+000036           03 T-EOF      PIC 9(01) VALUE 0.
+000037         01 KEYS.
+000038           03 OLD-CAT    PIC X(01) VALUE SPACE.
+000039           03 HIGH-ID    PIC X(03) VALUE "999".
+000040         01 TOTALS.
+000041           03 CAT-TOTAL  PIC 9(09) VALUE 0.
+000042           03 DISP-TOT   PIC ZZZ,ZZZ,ZZ9.
+000043         01 PRINT-LINE.
+000044           03 R-NAME     PIC X(10).
+000045           03 FILLER     PIC X(05) VALUE " QTY:".
+000046           03 R-QTY      PIC ZZ9.
+000047           03 FILLER     PIC X(05) VALUE " STK:".
+000048           03 R-STK      PIC Z,ZZ9.
+000049
+000050         PROCEDURE DIVISION.
+000051         MAIN-RTN.
+000052             OPEN INPUT M-FILE T-FILE OUTPUT R-FILE.
+GnuCOBOL 3.2.0          C:\COBOL\EX\EX09\EX9.CBL                                      月 1 26 2026 16:12:17  Page 0002
+
+LINE    PG/LN  A...B............................................................SEQUENCE
+
+000053             PERFORM M-READ.
+000054             PERFORM T-READ.
+000055
+000056             IF M-EOF = 0 THEN MOVE M-CAT TO OLD-CAT.
+000057
+000058             PERFORM UNTIL M-EOF = 1 AND T-EOF = 1
+000059               EVALUATE TRUE
+000060                 WHEN M-ID = T-ID *> キー一致
+000061                   IF M-CAT NOT = OLD-CAT THEN  *> カテゴリブレイク
+000062                     PERFORM CAT-BREAK-RTN
+000063                   END-IF
+000064                   *> 出力編集
+000065                   MOVE M-NAME   TO R-NAME
+000066                   MOVE T-QTY    TO R-QTY
+000067                   SUBTRACT T-QTY FROM M-STK  *> 在庫数更新
+000068                   MOVE M-STK    TO R-STK
+000069                   WRITE R-REC FROM PRINT-LINE
+000070
+000071                   ADD T-QTY     TO CAT-TOTAL
+000072                   PERFORM T-READ
+000073                 WHEN M-ID < T-ID *> トランキーがマスタキー超えた
+000074                   PERFORM M-READ
+000075                 WHEN M-ID > T-ID *> トランキーがマスタキーにない
+000076                   DISPLAY "ERROR: NO MASTER FOR ID " T-ID
+000077                   PERFORM T-READ
+000078               END-EVALUATE
+000079             END-PERFORM.
+000080             *> トラン読み終えた後の処理
+000081             PERFORM CAT-BREAK-RTN.
+000082             CLOSE M-FILE T-FILE R-FILE
+000083             STOP RUN.
+000084
+000085         CAT-BREAK-RTN.
+000086             MOVE CAT-TOTAL  TO DISP-TOT.
+000087             MOVE ALL "="    TO R-REC.
+000088             WRITE R-REC.
+000089             MOVE SPACE      TO R-REC.
+000090             STRING "CAT[" OLD-CAT "] TOTAL QTY:" DISP-TOT
+000091               DELIMITED BY SIZE INTO R-REC.
+000092             WRITE R-REC.
+000093             MOVE 0          TO CAT-TOTAL.
+000094             IF M-EOF = 0 THEN MOVE M-CAT TO OLD-CAT.
+000095
+000096         M-READ.
+000097             READ M-FILE AT END
+000098               MOVE 1        TO M-EOF
+000099               MOVE HIGH-ID  TO M-ID
+000100             END-READ.
+000101
+000102         T-READ.
+000103             READ T-FILE AT END
+000104               MOVE 1        TO T-EOF
+GnuCOBOL 3.2.0          C:\COBOL\EX\EX09\EX9.CBL                                      月 1 26 2026 16:12:17  Page 0003
+
+LINE    PG/LN  A...B............................................................SEQUENCE
+
+000105               MOVE HIGH-ID  TO T-ID
+000106             END-READ.
+GnuCOBOL 3.2.0          C:\COBOL\EX\EX09\EX9.CBL                                      月 1 26 2026 16:12:17  Page 0004
+
+NAME                           DEFINED                                    REFERENCES
+
+M-FILE                         11       20      52      82      97                                             x4
+M-REC                          21     referenced by child
+M-ID                           22       60      73      75     *99                                             x4
+M-NAME                         23       65                                                                     x1
+M-CAT                          24       56      61      94                                                     x3
+M-STK                          25      *67      68                                                             x2
+
+T-FILE                         13       26      52      82      103                                            x4
+T-REC                          27     referenced by child
+T-ID                           28       60      73      75      76     *105                                    x5
+T-QTY                          29       66      67      71                                                     x3
+
+R-FILE                         15       30     *52     *69      82     *88     *92                             x6
+R-REC                          31      *69     *87      88     *89      91      92                             x6
+
+FLAGS                          34     referenced by child
+M-EOF                          35       56      58      94     *98                                             x4
+T-EOF                          36       58     *104                                                            x2
+KEYS                           37     referenced by child
+OLD-CAT                        38      *56      61      90     *94                                             x4
+HIGH-ID                        39       99      105                                                            x2
+TOTALS                         40     referenced by child
+CAT-TOTAL                      41      *71      86     *93                                                     x3
+DISP-TOT                       42      *86      90                                                             x2
+PRINT-LINE                     43       69                                                                     x1
+R-NAME                         44      *65                                                                     x1
+R-QTY                          46      *66                                                                     x1
+R-STK                          48      *68                                                                     x1
+
+GnuCOBOL 3.2.0          C:\COBOL\EX\EX09\EX9.CBL                                      月 1 26 2026 16:12:17  Page 0005
+
+LABEL                          DEFINED                                    REFERENCES
+
+E MINI__SYSTEM                 51
+P MAIN-RTN                     51     not referenced
+P CAT-BREAK-RTN                85       62      81                                                             x2
+P M-READ                       96       53      74                                                             x2
+P T-READ                       102      54      72      77                                                     x3
+GnuCOBOL 3.2.0          C:\COBOL\EX\EX09\EX9.CBL                                      月 1 26 2026 16:12:17  Page 0006
+
+command line:
+  C:\msys64\ucrt64\bin\cobc.exe -x -T EX9.lst -X -ftcmd -o EX9.exe C:\COBOL\EX\EX09\EX9.CBL
+0 warnings in compilation group
+0 errors in compilation group

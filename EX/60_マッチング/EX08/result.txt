@@ -1,0 +1,4 @@
+101: Apple             5
+102: Grape             2
+103: UNKNOWN           1
+104: Melon            10

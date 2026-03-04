@@ -1,0 +1,63 @@
+GnuCOBOL 3.2.0          C:\COBOL\EXAMPLE\02_ADD.cbl                                   木 12 18 2025 17:24:06  Page 0001
+
+LINE    PG/LN  A...B............................................................SEQUENCE
+
+000001         IDENTIFICATION DIVISION.
+000002         PROGRAM-ID. CALCSAMP.
+000003         ENVIRONMENT DIVISION.
+000004         DATA DIVISION.
+000005         WORKING-STORAGE SECTION.
+000006         01 WORK-VARIABLES.
+000007             05 NUM-A        PIC 9(2) VALUE 10.
+000008             05 NUM-B        PIC 9(2) VALUE 20.
+000009             05 NUM-C        PIC 9(2) VALUE 15.
+000010             05 NUM-D        PIC 9(2) VALUE 30.
+000011             05 GIV-A        PIC ZZ9.
+000012             05 GIV-B        PIC ZZ9.
+000013             05 OUTPUT-MSG   PIC X(18).
+000014
+000015         PROCEDURE DIVISION.
+000016
+000017        * 加算処理
+000018             ADD NUM-A TO NUM-C.
+000019             MOVE "加算結果１：" TO OUTPUT-MSG.
+000020             DISPLAY OUTPUT-MSG NUM-C.
+000021
+000022             ADD NUM-A NUM-B TO NUM-D.
+000023             MOVE "加算結果２：" TO OUTPUT-MSG.
+000024             DISPLAY OUTPUT-MSG NUM-D.
+000025
+000026             ADD NUM-A GIVING GIV-A.     *> 意味はないが例示のため
+000027             MOVE "加算結果３：" TO OUTPUT-MSG.
+000028             DISPLAY OUTPUT-MSG GIV-A.
+000029
+000030             ADD NUM-A NUM-B GIVING GIV-B.
+000031             MOVE "加算結果４：" TO OUTPUT-MSG.
+000032             DISPLAY OUTPUT-MSG GIV-B.
+000033
+000034             STOP RUN.
+GnuCOBOL 3.2.0          C:\COBOL\EXAMPLE\02_ADD.cbl                                   木 12 18 2025 17:24:06  Page 0002
+
+NAME                           DEFINED                                    REFERENCES
+
+WORK-VARIABLES                 6      referenced by child
+NUM-A                          7        18      22      26      30                                             x4
+NUM-B                          8        22      30                                                             x2
+NUM-C                          9       *18      20                                                             x2
+NUM-D                          10      *22      24                                                             x2
+GIV-A                          11      *26      28                                                             x2
+GIV-B                          12      *30      32                                                             x2
+OUTPUT-MSG                     13      *19      20     *23      24     *27      28     *31      32             x8
+
+GnuCOBOL 3.2.0          C:\COBOL\EXAMPLE\02_ADD.cbl                                   木 12 18 2025 17:24:06  Page 0003
+
+LABEL                          DEFINED                                    REFERENCES
+
+E CALCSAMP                     18
+GnuCOBOL 3.2.0          C:\COBOL\EXAMPLE\02_ADD.cbl                                   木 12 18 2025 17:24:06  Page 0004
+
+command line:
+  C:\msys64\ucrt64\bin\cobc.exe -x -T C:\COBOL\EXAMPLE/02_ADD.lst -X -ftcmd -tsize -o C:\COBOL\EXAMPLE/02_ADD.exe
++ C:\COBOL\EXAMPLE\02_ADD.cbl
+0 warnings in compilation group
+0 errors in compilation group

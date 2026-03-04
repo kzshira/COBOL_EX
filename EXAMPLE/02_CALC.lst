@@ -1,0 +1,141 @@
+GnuCOBOL 3.2.0          C:\COBOL\EXAMPLE\02_CALC.cbl                                  金 12 19 2025 14:12:24  Page 0001
+
+LINE    PG/LN  A...B............................................................SEQUENCE
+
+000001         IDENTIFICATION DIVISION.
+000002         PROGRAM-ID. CALC.
+000003
+000004         DATA DIVISION.
+000005         WORKING-STORAGE SECTION.
+000006         01  A       PIC 9(03) VALUE 100.
+000007         01  B       PIC 9(03) VALUE 020.
+000008         01  C       PIC 9(03) VALUE 010.
+000009         01  ANS     PIC S9(05) VALUE 0.
+000010         01  REM     PIC 9(03) VALUE 0.
+000011
+000012         PROCEDURE DIVISION.
+000013         MAIN-RTN.
+000014        *--------------------------------------------------------------*
+000015        * 1. ADD (加算) の全パターン
+000016        *--------------------------------------------------------------*
+000017             MOVE 100 TO A. MOVE 20 TO B. MOVE 0 TO ANS.
+000018        * 直接加算 (B = B + A)
+000019             ADD A TO B.
+000020             DISPLAY "ADD A TO B            -> B = " B.
+000021
+000022             MOVE 100 TO A. MOVE 20 TO B. MOVE 10 TO C.
+000023        * 複数一括加算 (B = B + A + C)
+000024             ADD A C TO B.
+000025             DISPLAY "ADD A C TO B          -> B = " B.
+000026
+000027             MOVE 100 TO A. MOVE 20 TO B.
+000028        * GIVING句 (ANS = A + B) ※元の変数は変わらない
+000029             ADD A TO B GIVING ANS.
+000030             DISPLAY "ADD A TO B GIVING ANS -> ANS = " ANS.
+000031
+000032        *--------------------------------------------------------------*
+000033        * 2. SUBTRACT (減算) の全パターン
+000034        *--------------------------------------------------------------*
+000035             MOVE 100 TO A. MOVE 20 TO B.
+000036        * 直接減算 (A = A - B)
+000037             SUBTRACT B FROM A.
+000038             DISPLAY "SUBTRACT B FROM A     -> A = " A.
+000039
+000040             MOVE 100 TO A. MOVE 20 TO B. MOVE 10 TO C.
+000041        * 複数一括減算 (A = A - B - C)
+000042             SUBTRACT B C FROM A.
+000043             DISPLAY "SUBTRACT B C FROM A   -> A = " A.
+000044
+000045             MOVE 100 TO A. MOVE 20 TO B.
+000046        * GIVING句 (ANS = A - B)
+000047             SUBTRACT B FROM A GIVING ANS.
+000048             DISPLAY "SUBTRACT B FROM A GIV -> ANS = " ANS.
+000049
+000050        *--------------------------------------------------------------*
+000051        * 3. MULTIPLY (乗算) の全パターン
+000052        *--------------------------------------------------------------*
+GnuCOBOL 3.2.0          C:\COBOL\EXAMPLE\02_CALC.cbl                                  金 12 19 2025 14:12:24  Page 0002
+
+LINE    PG/LN  A...B............................................................SEQUENCE
+
+000053             MOVE 100 TO A. MOVE 20 TO B.
+000054        * 直接乗算 (B = B * A)
+000055             MULTIPLY A BY B.
+000056             DISPLAY "MULTIPLY A BY B       -> B = " B.
+000057
+000058             MOVE 100 TO A. MOVE 20 TO B.
+000059        * GIVING句 (ANS = A * B)
+000060             MULTIPLY A BY B GIVING ANS.
+000061             DISPLAY "MULTIPLY A BY B GIVING -> ANS = " ANS.
+000062
+000063        *--------------------------------------------------------------*
+000064        * 4. DIVIDE (除算) の全パターン
+000065        *--------------------------------------------------------------*
+000066             MOVE 100 TO A. MOVE 20 TO B.
+000067        * INTO直接 (B = B / A)
+000068             DIVIDE A INTO B.
+000069             DISPLAY "DIVIDE A INTO B       -> B = " B.
+000070
+000071             MOVE 100 TO A. MOVE 20 TO B.
+000072        * INTO GIVING (ANS = B / A)
+000073             DIVIDE A INTO B GIVING ANS.
+000074             DISPLAY "DIVIDE A INTO B GIV   -> ANS = " ANS.
+000075
+000076             MOVE 100 TO A. MOVE 20 TO B.
+000077        * BY GIVING (ANS = A / B) ※BYを使うときはGIVINGが必須
+000078             DIVIDE A BY B GIVING ANS.
+000079             DISPLAY "DIVIDE A BY B GIVING  -> ANS = " ANS.
+000080
+000081             MOVE 100 TO A. MOVE 30 TO B.
+000082        * 余り (REMAINDER)
+000083             DIVIDE A BY B GIVING ANS REMAINDER REM.
+000084             DISPLAY "DIVIDE A BY B GIV REM -> ANS = " ANS " REM = " REM.
+000085
+000086        *--------------------------------------------------------------*
+000087        * 5. COMPUTE (算術式) とオプション
+000088        *--------------------------------------------------------------*
+000089             MOVE 100 TO A. MOVE 20 TO B.
+000090        * 複雑な計算
+000091             COMPUTE ANS = (A + B) * 2 / 5.
+000092             DISPLAY "COMPUTE (A+B)*2/5     -> ANS = " ANS.
+000093
+000094        * 四捨五入 (ROUNDED)
+000095             DIVIDE 10 BY 3 GIVING ANS ROUNDED.
+000096             DISPLAY "DIVIDE ROUNDED (10/3) -> ANS = " ANS.
+000097
+000098        * 桁溢れ処理 (ON SIZE ERROR)
+000099             ADD 99999 TO A GIVING ANS
+000100                 ON SIZE ERROR
+000101                     DISPLAY "ON SIZE ERROR DETECTED"
+000102             END-ADD.
+000103
+000104             STOP RUN.
+GnuCOBOL 3.2.0          C:\COBOL\EXAMPLE\02_CALC.cbl                                  金 12 19 2025 14:12:24  Page 0003
+
+NAME                           DEFINED                                    REFERENCES
+
+A                              6       *17      19     *22      24     *27      29     *35     *37      38     *40
+                                       *42      43     *45      47     *53      55     *58      60     *66      68
+                                       *71      73     *76      78     *81      83     *89      91      99     x29
+B                              7       *17     *19      20     *22     *24      25     *27      29     *35      37
+                                       *40      42     *45      47     *53     *55      56     *58      60     *66
+                                       *68      69     *71      73     *76      78     *81      83     *89      91
+                                                                                                               x30
+C                              8       *22      24     *40      42                                             x4
+ANS                            9       *17     *29      30     *47      48     *60      61     *73      74     *78
+                                        79     *83      84     *91      92     *95      96     *99             x18
+REM                            10      *83      84                                                             x2
+
+GnuCOBOL 3.2.0          C:\COBOL\EXAMPLE\02_CALC.cbl                                  金 12 19 2025 14:12:24  Page 0004
+
+LABEL                          DEFINED                                    REFERENCES
+
+E CALC                         13
+P MAIN-RTN                     13     not referenced
+GnuCOBOL 3.2.0          C:\COBOL\EXAMPLE\02_CALC.cbl                                  金 12 19 2025 14:12:24  Page 0005
+
+command line:
+  C:\msys64\ucrt64\bin\cobc.exe -x -T C:\COBOL\EXAMPLE/02_CALC.lst -X -ftcmd -o C:\COBOL\EXAMPLE/02_CALC.exe
++ C:\COBOL\EXAMPLE\02_CALC.cbl
+0 warnings in compilation group
+0 errors in compilation group

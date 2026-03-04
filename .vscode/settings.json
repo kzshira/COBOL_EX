@@ -1,0 +1,16 @@
+{
+    // "jcleditor.margin": false,
+    // "coboleditor.fileformat": [
+
+    //     {
+    //         "pattern": "**/FIXED*.cbl",
+    //         "sourceformat": "fixed"
+    //     }
+    // ]
+    // "coboleditor.fileformat": [
+    //     {
+    //         "pattern": "**/*.cbl",
+    //         "sourceformat": "free"
+    //     }
+    // ]
+}

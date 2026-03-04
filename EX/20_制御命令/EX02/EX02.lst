@@ -1,0 +1,47 @@
+GnuCOBOL 3.2.0          EX02.CBL                                                      金 2 06 2026 13:33:55  Page 0001
+
+LINE    PG/LN  A...B............................................................SEQUENCE
+
+000001        * 課題内容： 1から10までカウントアップし、3の倍数の時は「Fizz」、
+000002        * それ以外は数字を表示してください。
+000003         IDENTIFICATION DIVISION.
+000004         PROGRAM-ID. EX02.
+000005
+000006         DATA DIVISION.
+000007         WORKING-STORAGE SECTION.
+000008         01  CNT         PIC 9(02) VALUE 1.
+000009         01  REM         PIC 9(01) VALUE 0.
+000010         01  QUOT        PIC 9(02) VALUE 0.
+000011
+000012         PROCEDURE DIVISION.
+000013         MAIN-RTN.
+000014        * VARYINGを使って1から10まで繰り返す
+000015             PERFORM VARYING CNT FROM 1 BY 1 UNTIL CNT > 10
+000016                 DIVIDE CNT BY 3 GIVING QUOT REMAINDER REM
+000017
+000018                 EVALUATE REM
+000019                     WHEN 0
+000020                         DISPLAY "Fizz"
+000021                     WHEN OTHER
+000022                         DISPLAY CNT
+000023                 END-EVALUATE
+000024             END-PERFORM.
+000025
+000026             STOP RUN.
+GnuCOBOL 3.2.0          EX02.CBL                                                      金 2 06 2026 13:33:55  Page 0002
+
+NAME                           DEFINED                                    REFERENCES
+
+CNT                            8        15      16      22                                                     x3
+REM                            9       *16      18                                                             x2
+QUOT                           10      *16                                                                     x1
+
+GnuCOBOL 3.2.0          EX02.CBL                                                      金 2 06 2026 13:33:55  Page 0003
+
+LABEL                          DEFINED                                    REFERENCES
+
+E EX02                         13
+P MAIN-RTN                     13     not referenced
+
+0 warnings in compilation group
+0 errors in compilation group

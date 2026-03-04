@@ -1,0 +1,4 @@
+101Apple     F1000
+102Grape     F0500
+201Onion     V0800
+202Potato    V0300

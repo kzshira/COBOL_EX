@@ -1,0 +1,7 @@
+ITEM  NAME     PRICE
+------------------------------
+Apple ---     150 YEN
+Grape ---     300 YEN
+Melon ---   1,200 YEN
+**********
+TOTAL:         1,650 YEN

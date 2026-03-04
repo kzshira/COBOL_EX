@@ -1,0 +1,98 @@
+GnuCOBOL 3.2.0          C:\COBOL\sample2.cbl                                          水 12 17 2025 15:08:38  Page 0001
+
+LINE    .....................................................SOURCE.....................................................
+
+000001  $SET SOURCEFORMAT"FREE"
+000002  *> *****************************************************************
+000003  *> Author:
+000004  *> Date:
+000005  *> Purpose:
+000006  *> Tectonics: cobc
+000007  *> *****************************************************************
+000008  IDENTIFICATION DIVISION.
+000009  PROGRAM-ID. IREKO-SAMPLE2.
+000010
+000011  DATA DIVISION.
+000012  FILE SECTION.
+000013
+000014  WORKING-STORAGE SECTION.
+000015  *>-------------------------------------------
+000016  *> 作業用変数
+000017  *>-------------------------------------------
+000018  01  WORKING-AREA.
+000019      *> コンソール入力バッファ
+000020      03  CONSOLE-INPUT   PIC X(1).
+000021
+000022  PROCEDURE DIVISION.
+000023  *>-------------------------------------------
+000024  *> 主手続
+000025  *>-------------------------------------------
+000026  MAIN-PROCEDURE.
+000027      *> コンソール入力エリアの初期化
+000028      MOVE SPACE TO CONSOLE-INPUT
+000029      PERFORM EXEC-INPUT-PROC
+000030      STOP RUN.
+000031
+000032  *>-------------------------------------------
+000033  *> コンソール表示＆入力処理
+000034  *>-------------------------------------------
+000035  EXEC-INPUT-PROC.
+000036      DISPLAY "1桁の商品コードを入力してください"
+000037      ACCEPT CONSOLE-INPUT FROM CONSOLE
+000038
+000039      *> 範囲チェックと商品名の表示
+000040      IF (CONSOLE-INPUT >= "1") AND (CONSOLE-INPUT <= "5") THEN
+000041          *> 商品名の表示
+000042          PERFORM EXEC-DISPLAY-PROC
+000043      ELSE
+000044          DISPLAY "該当する商品がありません"
+000045          GO TO EXEC-INPUT-PROC  *> 再入力
+000046      END-IF
+000047      .
+000048
+000049  *>-------------------------------------------
+000050  *> 商品名の表示処理
+000051  *>-------------------------------------------
+000052  EXEC-DISPLAY-PROC.
+GnuCOBOL 3.2.0          C:\COBOL\sample2.cbl                                          水 12 17 2025 15:08:38  Page 0002
+
+LINE    .....................................................SOURCE.....................................................
+
+000053      *> 商品名の表示
+000054      EVALUATE CONSOLE-INPUT
+000055          WHEN "1"
+000056              DISPLAY "みかん"
+000057          WHEN "2"
+000058              DISPLAY "りんご"
+000059          WHEN "3"
+000060              DISPLAY "ばなな"
+000061          WHEN "4"
+000062              DISPLAY "すいか"
+000063          WHEN "5"
+000064              DISPLAY "めろん"
+000065      END-EVALUATE
+000066      .
+000067
+000068  END PROGRAM IREKO-SAMPLE2.
+000069  *> ファイルの最後に改行を追加
+GnuCOBOL 3.2.0          C:\COBOL\sample2.cbl                                          水 12 17 2025 15:08:38  Page 0003
+
+NAME                           DEFINED                                    REFERENCES
+
+WORKING-AREA                   18     referenced by child
+CONSOLE-INPUT                  20      *28      37      40      54                                             x4
+
+GnuCOBOL 3.2.0          C:\COBOL\sample2.cbl                                          水 12 17 2025 15:08:38  Page 0004
+
+LABEL                          DEFINED                                    REFERENCES
+
+E IREKO__SAMPLE2               26
+P MAIN-PROCEDURE               26     not referenced
+P EXEC-INPUT-PROC              35       29      45                                                             x2
+P EXEC-DISPLAY-PROC            52       42                                                                     x1
+GnuCOBOL 3.2.0          C:\COBOL\sample2.cbl                                          水 12 17 2025 15:08:38  Page 0005
+
+command line:
+  C:\msys64\ucrt64\bin\cobc.exe -x -g -T sample2.lst -X -ftcmd -o C:\COBOL/sample2.exe C:\COBOL\sample2.cbl
+0 warnings in compilation group
+0 errors in compilation group

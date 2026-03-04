@@ -1,0 +1,141 @@
+GnuCOBOL 3.2.0          SAMPLE-EDU.CBL                                                金 2 06 2026 09:50:33  Page 0001
+
+LINE    PG/LN  A...B............................................................SEQUENCE
+
+000001        * 教育ポイント
+000002        *   ファイルの入力
+000003        *
+000004
+000005         IDENTIFICATION DIVISION.
+000006         PROGRAM-ID. SAMPLE-EDU.
+000007
+000008         ENVIRONMENT DIVISION.
+000009         INPUT-OUTPUT SECTION.
+000010         FILE-CONTROL.
+000011             SELECT EMP-FILE
+000012                 ASSIGN TO "emp.dat"
+000013                 ORGANIZATION IS LINE SEQUENTIAL.
+000014
+000015         DATA DIVISION.
+000016         FILE SECTION.
+000017         FD  EMP-FILE.
+000018         01  EMP-REC.
+000019             05  EMP-ID        PIC X(5).
+000020             05  EMP-NAME      PIC X(20).
+000021             05  EMP-AGE       PIC 99.
+000022             05  EMP-SALARY    PIC 9(7).
+000023
+000024         WORKING-STORAGE SECTION.
+000025         01  WS-EOF-FLAG        PIC X      VALUE "N".
+000026
+000027         01  WS-EMP-COUNT      PIC 9(5)    VALUE 0.
+000028         01  WS-TOTAL-SALARY   PIC 9(9)    VALUE 0.
+000029         01  WS-AVERAGE        PIC 9(7)V99 VALUE 0.
+000030
+000031         01  WS-DATE.
+000032             05  WS-YYYY       PIC 9(4).
+000033             05  WS-MM         PIC 9(2).
+000034             05  WS-DD         PIC 9(2).
+000035
+000036         01  WS-MSG            PIC X(20).
+000037         01  WS-SPACE-COUNT    PIC 9(3).
+000038
+000039         PROCEDURE DIVISION.
+000040         MAIN-START.
+000041
+000042             DISPLAY "=== 教育用 COBOL サンプル 開始 ==="
+000043
+000044             ACCEPT WS-DATE FROM DATE YYYYMMDD
+000045             DISPLAY "処理日: "
+000046                     WS-YYYY "/" WS-MM "/" WS-DD
+000047
+000048             OPEN INPUT EMP-FILE
+000049
+000050             PERFORM UNTIL WS-EOF-FLAG = "Y"
+000051                 READ EMP-FILE
+000052                     AT END
+GnuCOBOL 3.2.0          SAMPLE-EDU.CBL                                                金 2 06 2026 09:50:33  Page 0002
+
+LINE    PG/LN  A...B............................................................SEQUENCE
+
+000053                         MOVE "Y" TO WS-EOF-FLAG
+000054                     NOT AT END
+000055                         PERFORM PROCESS-EMP
+000056                 END-READ
+000057             END-PERFORM
+000058
+000059             CLOSE EMP-FILE
+000060
+000061             IF WS-EMP-COUNT > 0
+000062                 COMPUTE WS-AVERAGE =
+000063                     WS-TOTAL-SALARY / WS-EMP-COUNT
+000064             END-IF
+000065
+000066             DISPLAY "人数: " WS-EMP-COUNT
+000067             DISPLAY "給与合計: " WS-TOTAL-SALARY
+000068             DISPLAY "平均給与: " WS-AVERAGE
+000069
+000070             DISPLAY "=== 処理終了 ==="
+000071             STOP RUN.
+000072
+000073         PROCESS-EMP.
+000074
+000075             ADD 1 TO WS-EMP-COUNT
+000076             ADD EMP-SALARY TO WS-TOTAL-SALARY
+000077          *>    DISPLAY "加算する給与：" EMP-SALARY
+000078          *>    DISPLAY "給与途中合計：" WS-TOTAL-SALARY
+000079
+000080             EVALUATE TRUE
+000081                 WHEN EMP-AGE < 30
+000082                     MOVE "若手社員" TO WS-MSG
+000083                 WHEN EMP-AGE < 50
+000084                     MOVE "中堅社員" TO WS-MSG
+000085                 WHEN OTHER
+000086                     MOVE "ベテラン社員" TO WS-MSG
+000087             END-EVALUATE
+000088
+000089             MOVE 0 TO WS-SPACE-COUNT
+000090             INSPECT EMP-NAME
+000091                 TALLYING WS-SPACE-COUNT FOR ALL SPACE
+000092
+000093             DISPLAY
+000094                 "ID=" EMP-ID
+000095                 " NAME=" EMP-NAME
+000096                 " 給与=" EMP-SALARY
+000097                 " (" FUNCTION TRIM(WS-MSG) ")"
+000098                 " SPACE=" WS-SPACE-COUNT
+000099
+000100             EXIT.
+000101         END PROGRAM SAMPLE-EDU.
+GnuCOBOL 3.2.0          SAMPLE-EDU.CBL                                                金 2 06 2026 09:50:33  Page 0003
+
+NAME                           DEFINED                                    REFERENCES
+
+EMP-FILE                       11       17      48      51      59                                             x4
+EMP-REC                        18     referenced by child
+EMP-ID                         19       94                                                                     x1
+EMP-NAME                       20       90      95                                                             x2
+EMP-AGE                        21       81      83                                                             x2
+EMP-SALARY                     22       76      96                                                             x2
+
+WS-EOF-FLAG                    25       50     *53                                                             x2
+WS-EMP-COUNT                   27       61      63      66     *75                                             x4
+WS-TOTAL-SALARY                28       63      67     *76                                                     x3
+WS-AVERAGE                     29      *62      68                                                             x2
+WS-DATE                        31      *44                                                                     x1
+WS-YYYY                        32       46                                                                     x1
+WS-MM                          33       46                                                                     x1
+WS-DD                          34       46                                                                     x1
+WS-MSG                         36      *82     *84     *86      97                                             x4
+WS-SPACE-COUNT                 37      *89      91      98                                                     x3
+
+GnuCOBOL 3.2.0          SAMPLE-EDU.CBL                                                金 2 06 2026 09:50:33  Page 0004
+
+LABEL                          DEFINED                                    REFERENCES
+
+E SAMPLE__EDU                  40
+P MAIN-START                   40     not referenced
+P PROCESS-EMP                  73       55                                                                     x1
+
+0 warnings in compilation group
+0 errors in compilation group

@@ -1,0 +1,97 @@
+GnuCOBOL 3.2.0          C:\COBOL\EX\EX4.CBL                                           金 12 19 2025 17:28:01  Page 0001
+
+LINE    PG/LN  A...B............................................................SEQUENCE
+
+000001         IDENTIFICATION DIVISION.
+000002         PROGRAM-ID. FILE-READ-SAMPLE.
+000003
+000004         ENVIRONMENT DIVISION.
+000005         INPUT-OUTPUT SECTION.
+000006         FILE-CONTROL.
+000007        * ファイルの割り当て（sales.txtとプログラム内のSALES-FILEを結びつける）
+000008             SELECT SALES-FILE ASSIGN TO 'SALES.TXT'
+000009                 ORGANIZATION IS LINE SEQUENTIAL.
+000010
+000011         DATA DIVISION.
+000012         FILE SECTION.
+000013        * ファイルのレイアウト定義
+000014         FD  SALES-FILE.
+000015         01  SALES-REC.
+000016             05  IN-ITEM-NAME  PIC X(05).
+000017             05  IN-AMOUNT     PIC 9(06).
+000018
+000019         WORKING-STORAGE SECTION.
+000020        * 終了判定フラグ (0: 継続, 1: 終了)
+000021         01  EOF-FLG         PIC 9(01) VALUE 0.
+000022         01  TOTAL-AMOUNT    PIC 9(09) VALUE 0.
+000023         01  DISP-AMOUNT     PIC ZZZ,ZZ9.
+000024         01  DISP-TOTAL      PIC ZZZ,ZZZ,ZZ9.
+000025
+000026         PROCEDURE DIVISION.
+000027         MAIN-RTN.
+000028        * ファイルを開く
+000029             OPEN INPUT SALES-FILE.
+000030
+000031             DISPLAY "--- ITEM LIST ---".
+000032
+000033        * 最初の1件を読み込む
+000034             PERFORM READ-RTN.
+000035
+000036        * ファイルの終端まで繰り返し処理
+000037             PERFORM UNTIL EOF-FLG = 1
+000038                 MOVE IN-AMOUNT TO DISP-AMOUNT
+000039                 DISPLAY "ITEM: " IN-ITEM-NAME " PRICE: " DISP-AMOUNT
+000040
+000041                 ADD IN-AMOUNT TO TOTAL-AMOUNT
+000042
+000043        * 次の1件を読み込む
+000044                 PERFORM READ-RTN
+000045             END-PERFORM.
+000046
+000047        * 合計を表示
+000048             MOVE TOTAL-AMOUNT TO DISP-TOTAL.
+000049             DISPLAY "-----------------------".
+000050             DISPLAY "GRAND TOTAL: " DISP-TOTAL.
+000051
+000052        * ファイルを閉じて終了
+GnuCOBOL 3.2.0          C:\COBOL\EX\EX4.CBL                                           金 12 19 2025 17:28:01  Page 0002
+
+LINE    PG/LN  A...B............................................................SEQUENCE
+
+000053             CLOSE SALES-FILE.
+000054             STOP RUN.
+000055
+000056        * 読み込み用サブルーチン
+000057         READ-RTN.
+000058             READ SALES-FILE
+000059                 AT END
+000060                     MOVE 1 TO EOF-FLG
+000061             END-READ.
+000062
+GnuCOBOL 3.2.0          C:\COBOL\EX\EX4.CBL                                           金 12 19 2025 17:28:01  Page 0003
+
+NAME                           DEFINED                                    REFERENCES
+
+SALES-FILE                     8        14      29      53      58                                             x4
+SALES-REC                      15     referenced by child
+IN-ITEM-NAME                   16       39                                                                     x1
+IN-AMOUNT                      17       38      41                                                             x2
+
+EOF-FLG                        21       37     *60                                                             x2
+TOTAL-AMOUNT                   22      *41      48                                                             x2
+DISP-AMOUNT                    23      *38      39                                                             x2
+DISP-TOTAL                     24      *48      50                                                             x2
+
+GnuCOBOL 3.2.0          C:\COBOL\EX\EX4.CBL                                           金 12 19 2025 17:28:01  Page 0004
+
+LABEL                          DEFINED                                    REFERENCES
+
+E FILE__READ__SAMPLE           27
+P MAIN-RTN                     27     not referenced
+P READ-RTN                     57       34      44                                                             x2
+GnuCOBOL 3.2.0          C:\COBOL\EX\EX4.CBL                                           金 12 19 2025 17:28:01  Page 0005
+
+command line:
+  C:\msys64\ucrt64\bin\cobc.exe -x -T C:\COBOL\EX/EX4.lst -X -ftcmd -o C:\COBOL\EX/EX4.exe C:\COBOL\EX\EX4.CBL
+0 warnings in compilation group
+0 errors in compilation group

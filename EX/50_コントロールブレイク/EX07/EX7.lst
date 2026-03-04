@@ -1,0 +1,146 @@
+GnuCOBOL 3.2.0          C:\COBOL\EX\EX7.CBL                                           月 12 22 2025 16:51:40  Page 0001
+
+LINE    PG/LN  A...B............................................................SEQUENCE
+
+000001        * EX6にコントロールブレイクでの小計出力を追加
+000002         IDENTIFICATION DIVISION.
+000003         PROGRAM-ID. BREAK-REPORT.
+000004
+000005         ENVIRONMENT DIVISION.
+000006         INPUT-OUTPUT SECTION.
+000007         FILE-CONTROL.
+000008             SELECT IN-F ASSIGN TO "sales_cb.txt"
+000009                  ORGANIZATION IS LINE SEQUENTIAL.
+000010             SELECT OUT-F ASSIGN TO "break_report.txt"
+000011                  ORGANIZATION IS LINE SEQUENTIAL.
+000012
+000013         DATA DIVISION.
+000014         FILE SECTION.
+000015         FD IN-F.
+000016         01 IN-REC.
+000017           03 IN-KBN         PIC X(01).
+000018           03 IN-ITEM-NAME   PIC X(06).
+000019           03 IN-AMOUNT      PIC 9(06).
+000020
+000021         FD OUT-F.
+000022         01 OUT-REC          PIC X(40).
+000023
+000024         WORKING-STORAGE SECTION.
+000025         01 EOF-FLG          PIC 9(01) VALUE 0.
+000026        * --- キー保持用変数
+000027         01 OLD-KBN          PIC X(01) VALUE SPACES.
+000028        * --- 集計用変数
+000029         01 SUB-TOTAL        PIC 9(09) VALUE 0.
+000030         01 GRAND-TOTAL      PIC 9(09) VALUE 0.
+000031
+000032        * --- 明細行
+000033         01 DETAIL-REC.
+000034           03 OUT-KBN        PIC X(04).
+000035           03 OUT-ITEM       PIC X(06).
+000036           03 FILLER         PIC X(03) VALUE " : ".
+000037           03 OUT-PRICE      PIC ZZZ,ZZ9.
+000038
+000039        * --- 小計・合計行
+000040         01 SUB-TOTAL-REC.
+000041           03 LBL-TEXT       PIC X(12).
+000042           03 FILLER         PIC X(03) VALUE " : ".
+000043           03 OUT-SUB-TOT    PIC ZZZ,ZZZ,ZZ9.
+000044
+000045         PROCEDURE DIVISION.
+000046         MAIN-RTN.
+000047             OPEN INPUT IN-F OUTPUT OUT-F.
+000048
+000049             PERFORM READ-RTN.       *> 1件目のREAD
+000050             IF EOF-FLG = 0 THEN
+000051               MOVE IN-KBN TO OLD-KBN
+000052             END-IF.
+GnuCOBOL 3.2.0          C:\COBOL\EX\EX7.CBL                                           月 12 22 2025 16:51:40  Page 0002
+
+LINE    PG/LN  A...B............................................................SEQUENCE
+
+000053
+000054             PERFORM UNTIL EOF-FLG = 1
+000055               IF IN-KBN NOT = OLD-KBN THEN
+000056                 PERFORM SUB-TOTAL-RTN   *> コントロールブレイク時の小計出力
+000057               END-IF
+000058
+000059        *      明細行編集＆出力
+000060               MOVE IN-KBN       TO OUT-KBN
+000061               MOVE IN-ITEM-NAME TO OUT-ITEM
+000062               MOVE IN-AMOUNT    TO OUT-PRICE
+000063               WRITE OUT-REC FROM DETAIL-REC
+000064
+000065               ADD IN-AMOUNT     TO SUB-TOTAL       *> 小計加算
+000066               ADD IN-AMOUNT     TO GRAND-TOTAL     *> 総計加算
+000067
+000068               PERFORM READ-RTN
+000069             END-PERFORM.
+000070
+000071        *    全件READ後の小計出力
+000072             PERFORM SUB-TOTAL-RTN.
+000073
+000074        *    総合計出力
+000075             MOVE "GRAND-TOTAL"  TO LBL-TEXT.
+000076             MOVE GRAND-TOTAL    TO OUT-SUB-TOT.
+000077             WRITE OUT-REC FROM SUB-TOTAL-REC.
+000078
+000079             CLOSE IN-F OUT-F.
+000080             DISPLAY "BREAK REPORT GENERATED.".
+000081             STOP RUN.
+000082
+000083         SUB-TOTAL-RTN.
+000084        *    コントロールブレイク処理
+000085             MOVE "  ** SUB-TOT" TO LBL-TEXT.
+000086             MOVE SUB-TOTAL      TO OUT-SUB-TOT.
+000087             WRITE OUT-REC FROM SUB-TOTAL-REC.
+000088
+000089             MOVE ALL "-"        TO OUT-REC.
+000090             WRITE OUT-REC.
+000091
+000092             MOVE 0              TO SUB-TOTAL.
+000093             MOVE IN-KBN         TO OLD-KBN.
+000094
+000095         READ-RTN.
+000096             READ IN-F
+000097               AT END MOVE 1 TO EOF-FLG
+000098             END-READ.
+000099
+GnuCOBOL 3.2.0          C:\COBOL\EX\EX7.CBL                                           月 12 22 2025 16:51:40  Page 0003
+
+NAME                           DEFINED                                    REFERENCES
+
+IN-F                           8        15      47      79      96                                             x4
+IN-REC                         16     referenced by child
+IN-KBN                         17       51      55      60      93                                             x4
+IN-ITEM-NAME                   18       61                                                                     x1
+IN-AMOUNT                      19       62      65      66                                                     x3
+
+OUT-F                          10       21     *47     *63     *77      79     *87     *90                     x7
+OUT-REC                        22      *63     *77     *87     *89      90                                     x5
+
+EOF-FLG                        25       50      54     *97                                                     x3
+OLD-KBN                        27      *51      55     *93                                                     x3
+SUB-TOTAL                      29      *65      86     *92                                                     x3
+GRAND-TOTAL                    30      *66      76                                                             x2
+DETAIL-REC                     33       63                                                                     x1
+OUT-KBN                        34      *60                                                                     x1
+OUT-ITEM                       35      *61                                                                     x1
+OUT-PRICE                      37      *62                                                                     x1
+SUB-TOTAL-REC                  40       77      87                                                             x2
+LBL-TEXT                       41      *75     *85                                                             x2
+OUT-SUB-TOT                    43      *76     *86                                                             x2
+
+GnuCOBOL 3.2.0          C:\COBOL\EX\EX7.CBL                                           月 12 22 2025 16:51:40  Page 0004
+
+LABEL                          DEFINED                                    REFERENCES
+
+E BREAK__REPORT                46
+P MAIN-RTN                     46     not referenced
+P SUB-TOTAL-RTN                83       56      72                                                             x2
+P READ-RTN                     95       49      68                                                             x2
+GnuCOBOL 3.2.0          C:\COBOL\EX\EX7.CBL                                           月 12 22 2025 16:51:40  Page 0005
+
+command line:
+  C:\msys64\ucrt64\bin\cobc.exe -x -T EX7.lst -X -ftcmd -o EX7.exe C:\COBOL\EX\EX7.CBL
+0 warnings in compilation group
+0 errors in compilation group

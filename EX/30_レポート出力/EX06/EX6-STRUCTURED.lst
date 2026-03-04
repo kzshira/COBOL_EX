@@ -1,0 +1,174 @@
+GnuCOBOL 3.2.0          EX6-STRUCTURED.CBL                                            月 2 09 2026 10:21:42  Page 0001
+
+LINE    PG/LN  A...B............................................................SEQUENCE
+
+000001        * 構造化COBOL版：SECTION・段落分割・EXIT PARAGRAPH・明示的スコープ終端
+000002         IDENTIFICATION DIVISION.
+000003         PROGRAM-ID. REPORT-GEN.
+000004
+000005         ENVIRONMENT DIVISION.
+000006         INPUT-OUTPUT SECTION.
+000007         FILE-CONTROL.
+000008             SELECT IN-F  ASSIGN TO "SALES.TXT"
+000009                 ORGANIZATION IS LINE SEQUENTIAL.
+000010             SELECT OUT-F ASSIGN TO "REPORT.TXT"
+000011                 ORGANIZATION IS LINE SEQUENTIAL.
+000012
+000013         DATA DIVISION.
+000014         FILE SECTION.
+000015         FD  IN-F.
+000016         01  IN-REC.
+000017             05  IN-ITEM-NAME  PIC X(05).
+000018             05  IN-AMOUNT     PIC 9(06).
+000019
+000020         FD  OUT-F.
+000021         01  OUT-REC           PIC X(30).
+000022
+000023         WORKING-STORAGE SECTION.
+000024         01  EOF-FLG           PIC 9(01) VALUE 0.
+000025         01  TOTAL-AMOUNT      PIC 9(09) VALUE 0.
+000026
+000027        * --- 出力レイアウトの定義 ---
+000028         01  HEADER-REC.
+000029             05  FILLER        PIC X(10) VALUE "ITEM  NAME".
+000030             05  FILLER        PIC X(05) VALUE SPACES.
+000031             05  FILLER        PIC X(10) VALUE "PRICE".
+000032
+000033         01  DETAIL-REC.
+000034             05  OUT-ITEM-NAME PIC X(05).
+000035             05  FILLER        PIC X(05) VALUE " --- ".
+000036             05  OUT-AMOUNT    PIC ZZZ,ZZ9.
+000037             05  FILLER        PIC X(04) VALUE " YEN".
+000038
+000039         01  FOOTER-REC.
+000040             05  FILLER        PIC X(10) VALUE "**********".
+000041         01  TOTAL-REC.
+000042             05  FILLER        PIC X(10) VALUE "TOTAL:    ".
+000043             05  OUT-TOTAL     PIC ZZ,ZZZ,ZZ9.
+000044             05  FILLER        PIC X(04) VALUE " YEN".
+000045
+000046         PROCEDURE DIVISION.
+000047        * ============================================================
+000048        * メイン制御（トップダウンで段落を呼び出すのみ）
+000049        * ============================================================
+000050         MAIN-SECTION SECTION.
+000051             PERFORM 100-INIT
+000052             PERFORM 200-WRITE-HEADER
+GnuCOBOL 3.2.0          EX6-STRUCTURED.CBL                                            月 2 09 2026 10:21:42  Page 0002
+
+LINE    PG/LN  A...B............................................................SEQUENCE
+
+000053             PERFORM 300-PROCESS-DETAIL
+000054             PERFORM 400-WRITE-FOOTER
+000055             PERFORM 500-TERMINATE
+000056             STOP RUN
+000057             .
+000058
+000059        * ------------------------------------------------------------
+000060        * 100-INIT : ファイルオープン
+000061        * ------------------------------------------------------------
+000062         100-INIT.
+000063             OPEN INPUT IN-F OUTPUT OUT-F
+000064             EXIT PARAGRAPH
+000065             .
+000066
+000067        * ------------------------------------------------------------
+000068        * 200-WRITE-HEADER : ヘッダー・区切り行の書き出し
+000069        * ------------------------------------------------------------
+000070         200-WRITE-HEADER.
+000071             WRITE OUT-REC FROM HEADER-REC
+000072             MOVE ALL "-" TO OUT-REC
+000073             WRITE OUT-REC
+000074             EXIT PARAGRAPH
+000075             .
+000076
+000077        * ------------------------------------------------------------
+000078        * 300-PROCESS-DETAIL : 明細の読み込み・集計・書き出し
+000079        * ------------------------------------------------------------
+000080         300-PROCESS-DETAIL.
+000081             PERFORM 310-READ-RECORD
+000082             PERFORM UNTIL EOF-FLG = 1
+000083                 PERFORM 320-WRITE-DETAIL
+000084                 ADD IN-AMOUNT TO TOTAL-AMOUNT
+000085                 PERFORM 310-READ-RECORD
+000086             END-PERFORM
+000087             EXIT PARAGRAPH
+000088             .
+000089
+000090         310-READ-RECORD.
+000091             READ IN-F
+000092                 AT END
+000093                     MOVE 1 TO EOF-FLG
+000094                 END-READ
+000095             EXIT PARAGRAPH
+000096             .
+000097
+000098         320-WRITE-DETAIL.
+000099             MOVE IN-ITEM-NAME TO OUT-ITEM-NAME
+000100             MOVE IN-AMOUNT    TO OUT-AMOUNT
+000101             WRITE OUT-REC FROM DETAIL-REC
+000102             EXIT PARAGRAPH
+000103             .
+000104
+GnuCOBOL 3.2.0          EX6-STRUCTURED.CBL                                            月 2 09 2026 10:21:42  Page 0003
+
+LINE    PG/LN  A...B............................................................SEQUENCE
+
+000105        * ------------------------------------------------------------
+000106        * 400-WRITE-FOOTER : フッター・合計行の書き出し
+000107        * ------------------------------------------------------------
+000108         400-WRITE-FOOTER.
+000109             WRITE OUT-REC FROM FOOTER-REC
+000110             MOVE TOTAL-AMOUNT TO OUT-TOTAL
+000111             WRITE OUT-REC FROM TOTAL-REC
+000112             EXIT PARAGRAPH
+000113             .
+000114
+000115        * ------------------------------------------------------------
+000116        * 500-TERMINATE : ファイルクローズ・メッセージ表示
+000117        * ------------------------------------------------------------
+000118         500-TERMINATE.
+000119             CLOSE IN-F OUT-F
+000120             DISPLAY "REPORT GENERATED: report.txt"
+000121             EXIT PARAGRAPH
+000122             .
+000123
+000124         END PROGRAM REPORT-GEN.
+GnuCOBOL 3.2.0          EX6-STRUCTURED.CBL                                            月 2 09 2026 10:21:42  Page 0004
+
+NAME                           DEFINED                                    REFERENCES
+
+IN-F                           8        15      63      91      119                                            x4
+IN-REC                         16     referenced by child
+IN-ITEM-NAME                   17       99                                                                     x1
+IN-AMOUNT                      18       84      100                                                            x2
+
+OUT-F                          10       20     *63     *71     *73     *101    *109    *111     119            x8
+OUT-REC                        21      *71     *72      73     *101    *109    *111                            x6
+
+EOF-FLG                        24       82     *93                                                             x2
+TOTAL-AMOUNT                   25      *84      110                                                            x2
+HEADER-REC                     28       71                                                                     x1
+DETAIL-REC                     33       101                                                                    x1
+OUT-ITEM-NAME                  34      *99                                                                     x1
+OUT-AMOUNT                     36      *100                                                                    x1
+FOOTER-REC                     39       109                                                                    x1
+TOTAL-REC                      41       111                                                                    x1
+OUT-TOTAL                      43      *110                                                                    x1
+
+GnuCOBOL 3.2.0          EX6-STRUCTURED.CBL                                            月 2 09 2026 10:21:42  Page 0005
+
+LABEL                          DEFINED                                    REFERENCES
+
+E REPORT__GEN                  50
+S MAIN-SECTION                 50     not referenced
+P 100-INIT                     62       51                                                                     x1
+P 200-WRITE-HEADER             70       52                                                                     x1
+P 300-PROCESS-DETAIL           80       53                                                                     x1
+P 310-READ-RECORD              90       81      85                                                             x2
+P 320-WRITE-DETAIL             98       83                                                                     x1
+P 400-WRITE-FOOTER             108      54                                                                     x1
+P 500-TERMINATE                118      55                                                                     x1
+
+0 warnings in compilation group
+0 errors in compilation group

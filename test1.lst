@@ -1,0 +1,27 @@
+GnuCOBOL 3.2.0          C:\COBOL\sample\test1.cbl                                     木 12 18 2025 10:37:00  Page 0001
+
+LINE    PG/LN  A...B............................................................SEQUENCE
+
+000001         IDENTIFICATION DIVISION.
+000002         PROGRAM-ID. TEST1.
+000003           PROCEDURE DIVISION.
+000004                DISPLAY "This is Test1 COBOL program.".
+000005                STOP RUN.
+000006
+GnuCOBOL 3.2.0          C:\COBOL\sample\test1.cbl                                     木 12 18 2025 10:37:00  Page 0002
+
+NAME                           DEFINED                                    REFERENCES
+
+      No fields defined.
+
+GnuCOBOL 3.2.0          C:\COBOL\sample\test1.cbl                                     木 12 18 2025 10:37:00  Page 0003
+
+LABEL                          DEFINED                                    REFERENCES
+
+E TEST1                        4
+GnuCOBOL 3.2.0          C:\COBOL\sample\test1.cbl                                     木 12 18 2025 10:37:00  Page 0004
+
+command line:
+  C:\msys64\ucrt64\bin\cobc.exe -x -T test1.lst -X -ftcmd -o C:\COBOL\sample/test1.exe C:\COBOL\sample\test1.cbl
+0 warnings in compilation group
+0 errors in compilation group

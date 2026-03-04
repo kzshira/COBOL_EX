@@ -1,0 +1,67 @@
+GnuCOBOL 3.2.0          OCCURS_SAMPLE01.CBL                                           月 2 02 2026 12:00:03  Page 0001
+
+LINE    PG/LN  A...B............................................................SEQUENCE
+
+000001         IDENTIFICATION DIVISION.
+000002         PROGRAM-ID. OCCURS_SAMPLE01.
+000003        * ENVIRONMENT DIVISION.
+000004        * CONFIGURATION SECTION.
+000005         DATA DIVISION.
+000006         WORKING-STORAGE SECTION.
+000007        *----------------------------------------------------
+000008        * 固定長の配列を定義
+000009        *----------------------------------------------------
+000010         01 WORK-ITEM-1.
+000011           03 WORK-DATA PIC X(12) VALUE "OCCURS_TEST" OCCURS 5 TIMES.
+000012        *----------------------------------------------------
+000013        * 可変長の配列を定義
+000014        *----------------------------------------------------
+000015         01 WORK-ITEM-2.
+000016           03 WORK-SIZE PIC 9(01).
+000017           03 FRUITS OCCURS 0 TO 5
+000018              DEPENDING ON WORK-SIZE.
+000019             05 ITEM PIC X(10).
+000020         PROCEDURE DIVISION.
+000021         MAIN.
+000022        *----------------------------------------------------
+000023        * 配列処理
+000024        *----------------------------------------------------
+000025        * 配列の初期化
+000026         SET WORK-SIZE TO 5.
+000027         MOVE "apple" TO ITEM(1).
+000028         MOVE "orange" TO ITEM(2).
+000029         MOVE "banana" TO ITEM(3).
+000030         MOVE "pineapple" TO ITEM(4).
+000031         MOVE "melon" TO ITEM(5).
+000032        *----------------------------------------------------
+000033        * 結果を出力
+000034        *----------------------------------------------------
+000035         DISPLAY "WORK-ITEM-1 : "WORK-ITEM-1.
+000036         DISPLAY "ITEM(1) : "ITEM(1).
+000037         DISPLAY "ITEM(2) : "ITEM(2).
+000038         DISPLAY "ITEM(3) : "ITEM(3).
+000039         DISPLAY "ITEM(4) : "ITEM(4).
+000040         DISPLAY "ITEM(5) : "ITEM(5).
+000041         STOP RUN.
+000042
+GnuCOBOL 3.2.0          OCCURS_SAMPLE01.CBL                                           月 2 02 2026 12:00:03  Page 0002
+
+NAME                           DEFINED                                    REFERENCES
+
+WORK-ITEM-1                    10       35                                                                     x1
+WORK-DATA                      11     referenced by parent
+WORK-ITEM-2                    15     referenced by child
+WORK-SIZE                      16       18     *26                                                             x2
+FRUITS                         17     referenced by child
+ITEM                           19      *27     *28     *29     *30     *31      36      37      38      39      40
+                                                                                                               x10
+
+GnuCOBOL 3.2.0          OCCURS_SAMPLE01.CBL                                           月 2 02 2026 12:00:03  Page 0003
+
+LABEL                          DEFINED                                    REFERENCES
+
+E OCCURS_SAMPLE01              21
+P MAIN                         21     not referenced
+
+0 warnings in compilation group
+0 errors in compilation group

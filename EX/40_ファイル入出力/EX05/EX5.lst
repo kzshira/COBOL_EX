@@ -1,0 +1,112 @@
+GnuCOBOL 3.2.0          C:\COBOL\EX\EX05\EX5.CBL                                      水 1 28 2026 13:26:02  Page 0001
+
+LINE    PG/LN  A...B............................................................SEQUENCE
+
+000001         IDENTIFICATION DIVISION.
+000002         PROGRAM-ID. FILE-WRITE-SAMPLE.
+000003
+000004         ENVIRONMENT DIVISION.
+000005         INPUT-OUTPUT SECTION.
+000006         FILE-CONTROL.
+000007        * 入力ファイルの定義
+000008             SELECT IN-FILE  ASSIGN TO "SALES.TXT"
+000009                 ORGANIZATION IS LINE SEQUENTIAL.
+000010        * 出力ファイルの定義
+000011             SELECT OUT-FILE ASSIGN TO "OUTPUT.TXT"
+000012                 ORGANIZATION IS LINE SEQUENTIAL.
+000013
+000014         DATA DIVISION.
+000015         FILE SECTION.
+000016        * 入力ファイルレイアウト
+000017         FD  IN-FILE.
+000018         01  IN-REC.
+000019             05  IN-ITEM-NAME  PIC X(05).
+000020             05  IN-AMOUNT     PIC 9(06).
+000021
+000022        * 出力ファイルレイアウト
+000023         FD  OUT-FILE.
+000024         01  OUT-REC.
+000025             05  OUT-ITEM-NAME  PIC X(05).
+000026             05  OUT-AMOUNT     PIC 9(06).
+000027
+000028         WORKING-STORAGE SECTION.
+000029         01  EOF-FLG         PIC 9(01) VALUE 0.
+000030         01  TOTAL-AMOUNT    PIC 9(09) VALUE 0.
+000031         01  DISP-TOTAL      PIC ZZZ,ZZZ,ZZ9.
+000032
+000033         PROCEDURE DIVISION.
+000034         MAIN-RTN.
+000035        * 1. ファイルをオープン (入力はINPUT, 出力はOUTPUT)
+000036             OPEN INPUT  IN-FILE
+000037                  OUTPUT OUT-FILE.
+000038
+000039        * 2. 最初の1件を読み込む
+000040             PERFORM READ-RTN.
+000041
+000042        * 3. ループ処理
+000043             PERFORM UNTIL EOF-FLG = 1
+000044        * 入力から出力へデータを移送して書き出す
+000045                 MOVE IN-ITEM-NAME TO OUT-ITEM-NAME
+000046                 MOVE IN-AMOUNT    TO OUT-AMOUNT
+000047                 WRITE OUT-REC
+000048
+000049        * 集計処理
+000050                 ADD IN-AMOUNT TO TOTAL-AMOUNT
+000051
+000052        * 次の1件を読み込む
+GnuCOBOL 3.2.0          C:\COBOL\EX\EX05\EX5.CBL                                      水 1 28 2026 13:26:02  Page 0002
+
+LINE    PG/LN  A...B............................................................SEQUENCE
+
+000053                 PERFORM READ-RTN
+000054             END-PERFORM.
+000055
+000056        * 4. 結果表示
+000057             MOVE TOTAL-AMOUNT TO DISP-TOTAL.
+000058             DISPLAY "FILE COPY FINISHED.".
+000059             DISPLAY "TOTAL AMOUNT RECORDED: " DISP-TOTAL.
+000060             DISPLAY "漢字表示の確認".
+000061
+000062        * 5. ファイルを閉じる
+000063             CLOSE IN-FILE
+000064                   OUT-FILE.
+000065             STOP RUN.
+000066
+000067        * 読み込み用サブルーチン
+000068         READ-RTN.
+000069             READ IN-FILE
+000070                 AT END
+000071                     MOVE 1 TO EOF-FLG
+000072             END-READ.
+000073
+GnuCOBOL 3.2.0          C:\COBOL\EX\EX05\EX5.CBL                                      水 1 28 2026 13:26:02  Page 0003
+
+NAME                           DEFINED                                    REFERENCES
+
+IN-FILE                        8        17      36      63      69                                             x4
+IN-REC                         18     referenced by child
+IN-ITEM-NAME                   19       45                                                                     x1
+IN-AMOUNT                      20       46      50                                                             x2
+
+OUT-FILE                       11       23     *37     *47      64                                             x4
+OUT-REC                        24       47                                                                     x1
+OUT-ITEM-NAME                  25      *45                                                                     x1
+OUT-AMOUNT                     26      *46                                                                     x1
+
+EOF-FLG                        29       43     *71                                                             x2
+TOTAL-AMOUNT                   30      *50      57                                                             x2
+DISP-TOTAL                     31      *57      59                                                             x2
+
+GnuCOBOL 3.2.0          C:\COBOL\EX\EX05\EX5.CBL                                      水 1 28 2026 13:26:02  Page 0004
+
+LABEL                          DEFINED                                    REFERENCES
+
+E FILE__WRITE__SAMPLE          34
+P MAIN-RTN                     34     not referenced
+P READ-RTN                     68       40      53                                                             x2
+GnuCOBOL 3.2.0          C:\COBOL\EX\EX05\EX5.CBL                                      水 1 28 2026 13:26:02  Page 0005
+
+command line:
+  C:\msys64\ucrt64\bin\cobc.exe -x -T EX5.lst -X -ftcmd -o EX5.exe C:\COBOL\EX\EX05\EX5.CBL
+0 warnings in compilation group
+0 errors in compilation group

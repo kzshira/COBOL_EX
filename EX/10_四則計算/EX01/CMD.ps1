@@ -1,0 +1,1 @@
+cobc -x -T EX01.lst -X -ftcmd -o EX01.exe EX01.CBL

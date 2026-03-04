@@ -1,0 +1,101 @@
+>>SOURCE FORMAT FREE
+IDENTIFICATION DIVISION.
+PROGRAM-ID. SQLTEST.
+
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+*> 64bit環境に対応するため、ハンドルはすべて POINTER 型にします
+01 HENV             USAGE POINTER.
+01 HDBC             USAGE POINTER.
+01 HSTMT            USAGE POINTER.
+01 RET-CODE         PIC S9(4) BINARY.
+
+*> ODBC定数の定義
+01 SQL-HANDLE-ENV   PIC S9(4) BINARY VALUE 1.
+01 SQL-HANDLE-DBC   PIC S9(4) BINARY VALUE 2.
+01 SQL-HANDLE-STMT  PIC S9(4) BINARY VALUE 3.
+01 SQL-NULL-HANDLE  USAGE POINTER VALUE NULL.
+
+01 SQL-ATTR-ODBC-VER PIC S9(9) BINARY VALUE 200.
+01 SQL-OV-ODBC3      PIC S9(9) BINARY VALUE 3.
+
+*> 接続文字列 (DSN名をご自身の環境に合わせてください)
+01 CONN-STR         PIC X(128) VALUE "DSN=MYDB;Trusted_Connection=yes;".
+01 OUT-STR          PIC X(1024).
+01 OUT-LEN          PIC S9(4) BINARY.
+
+*> 結果受取用
+01 VER-STR          PIC X(200).
+01 STR-LEN          PIC S9(9) BINARY.
+
+PROCEDURE DIVISION.
+    DISPLAY "--- 64bit ODBC接続テスト開始 ---".
+
+    *> 1. 環境ハンドルの割り当て
+    CALL "SQLAllocHandle" USING 
+        BY VALUE     SQL-HANDLE-ENV,
+        BY VALUE     SQL-NULL-HANDLE,
+        BY REFERENCE HENV
+    RETURNING RET-CODE.
+
+    *> 2. ODBCバージョンの設定
+    CALL "SQLSetEnvAttr" USING 
+        BY VALUE     HENV,
+        BY VALUE     SQL-ATTR-ODBC-VER,
+        BY VALUE     SQL-OV-ODBC3,
+        BY VALUE     0
+    RETURNING RET-CODE.
+
+    *> 3. 接続ハンドルの割り当て
+    CALL "SQLAllocHandle" USING 
+        BY VALUE     SQL-HANDLE-DBC,
+        BY VALUE     HENV,
+        BY REFERENCE HDBC
+    RETURNING RET-CODE.
+
+    *> 4. Windows認証で接続
+    DISPLAY "SQL Serverに接続中...".
+    CALL "SQLDriverConnect" USING
+        BY VALUE     HDBC,
+        BY VALUE     0,
+        BY REFERENCE CONN-STR,
+        BY VALUE     -3,  *> SQL_NTS
+        BY REFERENCE OUT-STR,
+        BY VALUE     1024,
+        BY REFERENCE OUT-LEN,
+        BY VALUE     0    *> SQL_DRIVER_NOPROMPT
+    RETURNING RET-CODE.
+
+    IF RET-CODE NOT = 0 AND 1 THEN
+        DISPLAY "接続失敗。RET-CODE: " RET-CODE
+        STOP RUN
+    END-IF.
+
+    DISPLAY "接続成功！".
+
+    *> 5. ステートメント割り当てと実行
+    CALL "SQLAllocHandle" USING 
+        BY VALUE SQL-HANDLE-STMT, BY VALUE HDBC, BY REFERENCE HSTMT.
+    
+    CALL "SQLExecDirect" USING 
+        BY VALUE HSTMT, 
+        BY REFERENCE "SELECT @@VERSION", 
+        BY VALUE -3
+    RETURNING RET-CODE.
+
+    *> 6. 結果の取得
+    CALL "SQLFetch" USING BY VALUE HSTMT.
+    CALL "SQLGetData" USING 
+        BY VALUE HSTMT, BY VALUE 1, BY VALUE 1,
+        BY REFERENCE VER-STR, BY VALUE 200, BY REFERENCE STR-LEN.
+
+    DISPLAY "SQL Server Version: " VER-STR.
+
+    *> 7. 終了処理
+    IF HSTMT NOT = NULL CALL "SQLFreeHandle" USING BY VALUE SQL-HANDLE-STMT, BY VALUE HSTMT.
+    IF HDBC  NOT = NULL CALL "SQLDisconnect" USING BY VALUE HDBC.
+    IF HDBC  NOT = NULL CALL "SQLFreeHandle" USING BY VALUE SQL-HANDLE-DBC, BY VALUE HDBC.
+    IF HENV  NOT = NULL CALL "SQLFreeHandle" USING BY VALUE SQL-HANDLE-ENV, BY VALUE HENV.
+
+    DISPLAY "--- テスト終了 ---".
+    STOP RUN.

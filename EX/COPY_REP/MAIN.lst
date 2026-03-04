@@ -1,0 +1,40 @@
+GnuCOBOL 3.2.0          MAIN.CBL                                                      水 2 04 2026 15:52:51  Page 0001
+
+LINE    PG/LN  A...B............................................................SEQUENCE
+
+000001         IDENTIFICATION DIVISION.
+000002         PROGRAM-ID. MAIN.
+000003         DATA DIVISION.
+000004         WORKING-STORAGE SECTION.
+000005         COPY COPY_A REPLACING ==@RECNAME@== BY ==YY==.
+000001C        01 @RECNAME@-RECORD.
+000002C          03 @RECNAME@-DATA-1  PIC X(30).
+000003C          03 @RECNAME@-DATA-2  PIC X(30).
+000004C          03 @RECNAME@-DATA-3  PIC X(30).
+000005C          03 NUM-1      PIC 9(03).
+000006C          03 NUM-2      PIC 9(03).
+000006         PROCEDURE DIVISION.
+000007          *>    MOVE "COPY TEST 2" TO ITEM-DATA-3.
+000008          *>    DISPLAY "ITEM-DATA-3 : "ITEM-DATA-3.
+000009             DISPLAY "ITEM-DATA-3 : ".
+000010             STOP RUN.
+000011
+GnuCOBOL 3.2.0          MAIN.CBL                                                      水 2 04 2026 15:52:51  Page 0002
+
+NAME                           DEFINED                                    REFERENCES
+
+YY-RECORD                      1      not referenced
+YY-DATA-1                      2      not referenced
+YY-DATA-2                      3      not referenced
+YY-DATA-3                      4      not referenced
+NUM-1                          5      not referenced
+NUM-2                          6      not referenced
+
+GnuCOBOL 3.2.0          MAIN.CBL                                                      水 2 04 2026 15:52:51  Page 0003
+
+LABEL                          DEFINED                                    REFERENCES
+
+E MAIN                         9
+
+0 warnings in compilation group
+0 errors in compilation group

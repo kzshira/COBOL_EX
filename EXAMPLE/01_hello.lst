@@ -1,0 +1,27 @@
+GnuCOBOL 3.2.0          C:\COBOL\EXAMPLE\01_hello.cbl                                 木 12 18 2025 16:31:35  Page 0001
+
+LINE    PG/LN  A...B............................................................SEQUENCE
+
+000001         IDENTIFICATION DIVISION.
+000002         PROGRAM-ID. HELLO.
+000003         PROCEDURE DIVISION.
+000004             DISPLAY "Hello, COBOL!".
+000005             GOBACK.
+GnuCOBOL 3.2.0          C:\COBOL\EXAMPLE\01_hello.cbl                                 木 12 18 2025 16:31:35  Page 0002
+
+NAME                           DEFINED                                    REFERENCES
+
+      No fields defined.
+
+GnuCOBOL 3.2.0          C:\COBOL\EXAMPLE\01_hello.cbl                                 木 12 18 2025 16:31:35  Page 0003
+
+LABEL                          DEFINED                                    REFERENCES
+
+E HELLO                        4
+GnuCOBOL 3.2.0          C:\COBOL\EXAMPLE\01_hello.cbl                                 木 12 18 2025 16:31:35  Page 0004
+
+command line:
+  C:\msys64\ucrt64\bin\cobc.exe -x -T C:\COBOL\EXAMPLE/01_hello.lst -X -ftcmd -o C:\COBOL\EXAMPLE/01_hello.exe
++ C:\COBOL\EXAMPLE\01_hello.cbl
+0 warnings in compilation group
+0 errors in compilation group

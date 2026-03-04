@@ -1,0 +1,137 @@
+GnuCOBOL 3.2.0          EX03.CBL                                                      月 2 09 2026 10:09:04  Page 0001
+
+LINE    PG/LN  A...B............................................................SEQUENCE
+
+000001        * 教育用サンプル：四則計算（全命令を使用）
+000002        * 目的：
+000003        *   - ADD / SUBTRACT / MULTIPLY / DIVIDE / COMPUTE をすべて使う
+000004        *   - GIVING / REMAINDER / ROUNDED / 編集（カンマ編集）も確認する
+000005        *
+000006        * 期待される学習ポイント：
+000007        *   - 算術命令の書き方の違い
+000008        *   - 結果の格納先（GIVING）と上書きの違い
+000009        *   - 余り（REMAINDER）の扱い
+000010        *   - 表示用編集項目（PIC ZZZ,ZZZ,ZZ9 など）
+000011
+000012         IDENTIFICATION DIVISION.
+000013         PROGRAM-ID. EX03-ARITH.
+000014
+000015         DATA DIVISION.
+000016         WORKING-STORAGE SECTION.
+000017        * 入力値（固定値：必要ならここを変えて実験）
+000018         01  WS-A            PIC 9(07) VALUE 1200.
+000019         01  WS-B            PIC 9(07) VALUE 350.
+000020
+000021        * 結果（計算用）
+000022         01  WS-RES          PIC 9(09)V99 VALUE 0.
+000023         01  WS-RES-INT      PIC 9(09)    VALUE 0.
+000024         01  WS-QUOT         PIC 9(09)    VALUE 0.
+000025         01  WS-REM          PIC 9(09)    VALUE 0.
+000026
+000027        * 表示用（編集項目）
+000028         01  DISP-A          PIC ZZZ,ZZZ,ZZ9.
+000029         01  DISP-B          PIC ZZZ,ZZZ,ZZ9.
+000030         01  DISP-INT        PIC ZZZ,ZZZ,ZZ9.
+000031         01  DISP-RES        PIC ZZZ,ZZZ,ZZ9.99.
+000032
+000033         PROCEDURE DIVISION.
+000034         MAIN-RTN.
+000035             DISPLAY "=== EX03 四則計算（教育用）開始 ===".
+000036
+000037             MOVE WS-A TO DISP-A
+000038             MOVE WS-B TO DISP-B
+000039             DISPLAY "A=" DISP-A "  B=" DISP-B.
+000040
+000041        * ------------------------------------------------------------
+000042        * ADD：A + B
+000043        *   例）ADD B TO A        -> Aが上書きされる
+000044        *   例）ADD A B GIVING X  -> A+B を X に格納
+000045        * 今回は GIVING を使用し、入力値を保持する
+000046        * ------------------------------------------------------------
+000047             MOVE 0 TO WS-RES-INT
+000048             ADD WS-A WS-B GIVING WS-RES-INT
+000049             MOVE WS-RES-INT TO DISP-INT
+000050             DISPLAY "[ADD]        A + B = " DISP-INT.
+000051
+000052        * ------------------------------------------------------------
+GnuCOBOL 3.2.0          EX03.CBL                                                      月 2 09 2026 10:09:04  Page 0002
+
+LINE    PG/LN  A...B............................................................SEQUENCE
+
+000053        * SUBTRACT：A - B
+000054        *   例）SUBTRACT B FROM A -> Aが上書きされる
+000055        *   例）SUBTRACT B FROM A GIVING X -> A-B を X に格納
+000056        * ------------------------------------------------------------
+000057             MOVE 0 TO WS-RES-INT
+000058             SUBTRACT WS-B FROM WS-A GIVING WS-RES-INT
+000059             MOVE WS-RES-INT TO DISP-INT
+000060             DISPLAY "[SUBTRACT]   A - B = " DISP-INT.
+000061
+000062        * ------------------------------------------------------------
+000063        * MULTIPLY：A * B
+000064        *   例）MULTIPLY A BY B        -> B が上書き（処理系により注意）
+000065        *   例）MULTIPLY A BY B GIVING X -> A*B を X に格納
+000066        * ------------------------------------------------------------
+000067             MOVE 0 TO WS-RES-INT
+000068             MULTIPLY WS-A BY WS-B GIVING WS-RES-INT
+000069             MOVE WS-RES-INT TO DISP-INT
+000070             DISPLAY "[MULTIPLY]   A * B = " DISP-INT.
+000071
+000072        * ------------------------------------------------------------
+000073        * DIVIDE：A / B
+000074        *   - 商を GIVING へ、余りを REMAINDER へ
+000075        * ------------------------------------------------------------
+000076             MOVE 0 TO WS-QUOT
+000077             MOVE 0 TO WS-REM
+000078             DIVIDE WS-A BY WS-B
+000079                 GIVING WS-QUOT
+000080                 REMAINDER WS-REM
+000081             END-DIVIDE
+000082             MOVE WS-QUOT TO DISP-INT
+000083             DISPLAY "[DIVIDE]     A / B (QUOT) = " DISP-INT
+000084             MOVE WS-REM TO DISP-INT
+000085             DISPLAY "[DIVIDE]     A / B (REM ) = " DISP-INT.
+000086
+000087        * ------------------------------------------------------------
+000088        * COMPUTE：式でまとめて計算（小数も扱う）
+000089        * 例）(A + B) * 1.10 を小数2桁で保持
+000090        * ------------------------------------------------------------
+000091             MOVE 0 TO WS-RES
+000092             COMPUTE WS-RES ROUNDED = (WS-A + WS-B) * 1.10
+000093             MOVE WS-RES TO DISP-RES
+000094             DISPLAY "[COMPUTE]    (A+B)*1.10 = " DISP-RES.
+000095
+000096        * もう1つ：A を B で割った値を小数2桁で（参考）
+000097             MOVE 0 TO WS-RES
+000098             COMPUTE WS-RES ROUNDED = WS-A / WS-B
+000099             MOVE WS-RES TO DISP-RES
+000100             DISPLAY "[COMPUTE]    A/B         = " DISP-RES.
+000101
+000102             DISPLAY "=== EX03 四則計算（教育用）終了 ===".
+000103             STOP RUN.
+000104
+GnuCOBOL 3.2.0          EX03.CBL                                                      月 2 09 2026 10:09:04  Page 0003
+
+NAME                           DEFINED                                    REFERENCES
+
+WS-A                           18       37      48      58      68      78      92      98                     x7
+WS-B                           19       38      48      58      68      78      92      98                     x7
+WS-RES                         22      *91     *92      93     *97     *98      99                             x6
+WS-RES-INT                     23      *47     *48      49     *57     *58      59     *67     *68      69     x9
+WS-QUOT                        24      *76     *79      82                                                     x3
+WS-REM                         25      *77     *80      84                                                     x3
+DISP-A                         28      *37      39                                                             x2
+DISP-B                         29      *38      39                                                             x2
+DISP-INT                       30      *49      50     *59      60     *69      70     *82      83     *84      85
+                                                                                                               x10
+DISP-RES                       31      *93      94     *99      100                                            x4
+
+GnuCOBOL 3.2.0          EX03.CBL                                                      月 2 09 2026 10:09:04  Page 0004
+
+LABEL                          DEFINED                                    REFERENCES
+
+E EX03__ARITH                  34
+P MAIN-RTN                     34     not referenced
+
+0 warnings in compilation group
+0 errors in compilation group

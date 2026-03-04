@@ -1,0 +1,3 @@
+SELECT *
+FROM Orders
+WHERE YEAR(OrderDate) = 2025;

@@ -1,0 +1,9 @@
+GnuCOBOL 3.2.0          EX01.CBL                                                      火 12 23 2025 17:57:49  Page 0001
+
+ cobc: EX01.CBL: No such file or directory
+GnuCOBOL 3.2.0          EX01.CBL                                                      火 12 23 2025 17:57:49  Page 0002
+
+command line:
+  C:\msys64\ucrt64\bin\cobc.exe -x -T EX01.lst -X -ftcmd -o EX01.exe EX01.CBL
+0 warnings in compilation group
+1 error in compilation group

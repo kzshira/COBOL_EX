@@ -1,0 +1,220 @@
+GnuCOBOL 3.2.0          EX7_STRUCTURED.CBL                                            水 2 18 2026 10:37:00  Page 0001
+
+LINE    PG/LN  A...B............................................................SEQUENCE
+
+000001        * 構造化COBOL版：コントロールブレイク付き集計レポート
+000002         IDENTIFICATION DIVISION.
+000003         PROGRAM-ID. BREAK-REPORT.
+000004
+000005         ENVIRONMENT DIVISION.
+000006         INPUT-OUTPUT SECTION.
+000007         FILE-CONTROL.
+000008             SELECT IN-F ASSIGN TO "sales_cb.txt"
+000009                  ORGANIZATION IS LINE SEQUENTIAL.
+000010             SELECT OUT-F ASSIGN TO "break_report.txt"
+000011                  ORGANIZATION IS LINE SEQUENTIAL.
+000012
+000013         DATA DIVISION.
+000014         FILE SECTION.
+000015         FD  IN-F.
+000016         01  IN-REC.
+000017             03 IN-KBN         PIC X(01).
+000018             03 IN-ITEM-NAME   PIC X(06).
+000019             03 IN-AMOUNT      PIC 9(06).
+000020
+000021         FD  OUT-F.
+000022         01  OUT-REC          PIC X(40).
+000023
+000024         WORKING-STORAGE SECTION.
+000025         01  EOF-FLG          PIC 9(01) VALUE 0.
+000026        * --- キー保持用変数
+000027         01  OLD-KBN          PIC X(01) VALUE SPACES.
+000028        * --- 集計用変数
+000029         01  SUB-TOTAL        PIC 9(09) VALUE 0.
+000030         01  GRAND-TOTAL      PIC 9(09) VALUE 0.
+000031
+000032        * --- 明細行
+000033         01  DETAIL-REC.
+000034             03 OUT-KBN       PIC X(04).
+000035             03 OUT-ITEM      PIC X(06).
+000036             03 FILLER        PIC X(03) VALUE " : ".
+000037             03 OUT-PRICE     PIC ZZZ,ZZ9.
+000038
+000039        * --- 小計・合計行
+000040         01  SUB-TOTAL-REC.
+000041             03 LBL-TEXT      PIC X(12).
+000042             03 FILLER        PIC X(03) VALUE " : ".
+000043             03 OUT-SUB-TOT   PIC ZZZ,ZZZ,ZZ9.
+000044
+000045         PROCEDURE DIVISION.
+000046         MAIN-SECTION SECTION.
+000047        *========================================================
+000048        * メイン制御（トップダウンに段落を呼び出すだけ）
+000049        *========================================================
+000050             PERFORM 100-INIT
+000051             PERFORM 200-PROCESS-LOOP
+000052             PERFORM 300-FINALIZE
+GnuCOBOL 3.2.0          EX7_STRUCTURED.CBL                                            水 2 18 2026 10:37:00  Page 0002
+
+LINE    PG/LN  A...B............................................................SEQUENCE
+
+000053             STOP RUN
+000054             .
+000055
+000056        *-------------------------------------------------------
+000057        * 100-INIT : ファイルオープン＆1件目READ・キー初期化
+000058        *-------------------------------------------------------
+000059         100-INIT.
+000060             OPEN INPUT  IN-F
+000061                  OUTPUT OUT-F
+000062
+000063             PERFORM 400-READ-RECORD
+000064
+000065             IF EOF-FLG = 0
+000066                MOVE IN-KBN TO OLD-KBN
+000067             END-IF
+000068
+000069             EXIT PARAGRAPH
+000070             .
+000071
+000072        *-------------------------------------------------------
+000073        * 200-PROCESS-LOOP : 明細ループ（ブレイク判定→明細出力→集計→READ）
+000074        *-------------------------------------------------------
+000075         200-PROCESS-LOOP.
+000076             PERFORM UNTIL EOF-FLG = 1
+000077                PERFORM 210-CHECK-BREAK
+000078                PERFORM 220-WRITE-DETAIL
+000079                PERFORM 230-ACCUMULATE
+000080                PERFORM 240-READ-NEXT
+000081             END-PERFORM
+000082
+000083             EXIT PARAGRAPH
+000084             .
+000085
+000086        * ブレイク判定（キーが変わったら小計出力）
+000087         210-CHECK-BREAK.
+000088             IF IN-KBN NOT = OLD-KBN
+000089                PERFORM 250-WRITE-SUBTOTAL
+000090             END-IF
+000091             EXIT PARAGRAPH
+000092             .
+000093
+000094        * 明細行の編集＆書き出し
+000095         220-WRITE-DETAIL.
+000096             MOVE IN-KBN       TO OUT-KBN
+000097             MOVE IN-ITEM-NAME TO OUT-ITEM
+000098             MOVE IN-AMOUNT    TO OUT-PRICE
+000099             WRITE OUT-REC FROM DETAIL-REC
+000100             EXIT PARAGRAPH
+000101             .
+000102
+000103        * 小計・総計への加算
+000104         230-ACCUMULATE.
+GnuCOBOL 3.2.0          EX7_STRUCTURED.CBL                                            水 2 18 2026 10:37:00  Page 0003
+
+LINE    PG/LN  A...B............................................................SEQUENCE
+
+000105             ADD IN-AMOUNT TO SUB-TOTAL
+000106             ADD IN-AMOUNT TO GRAND-TOTAL
+000107             EXIT PARAGRAPH
+000108             .
+000109
+000110        * 次レコード読み込み
+000111         240-READ-NEXT.
+000112             PERFORM 400-READ-RECORD
+000113             EXIT PARAGRAPH
+000114             .
+000115
+000116        * コントロールブレイク時の小計出力
+000117         250-WRITE-SUBTOTAL.
+000118             MOVE "  ** SUB-TOT" TO LBL-TEXT
+000119             MOVE SUB-TOTAL      TO OUT-SUB-TOT
+000120             WRITE OUT-REC FROM SUB-TOTAL-REC
+000121
+000122             MOVE ALL "-"        TO OUT-REC
+000123             WRITE OUT-REC
+000124
+000125             MOVE 0              TO SUB-TOTAL
+000126             MOVE IN-KBN         TO OLD-KBN
+000127
+000128             EXIT PARAGRAPH
+000129             .
+000130
+000131        *-------------------------------------------------------
+000132        * 300-FINALIZE : 最終小計＋総合計＋クローズ
+000133        *-------------------------------------------------------
+000134         300-FINALIZE.
+000135        * 全件READ後の小計出力
+000136             PERFORM 250-WRITE-SUBTOTAL
+000137
+000138        * 総合計出力
+000139             MOVE "GRAND-TOTAL" TO LBL-TEXT
+000140             MOVE GRAND-TOTAL   TO OUT-SUB-TOT
+000141             WRITE OUT-REC FROM SUB-TOTAL-REC
+000142
+000143             CLOSE IN-F OUT-F
+000144             DISPLAY "BREAK REPORT GENERATED."
+000145
+000146             EXIT PARAGRAPH
+000147             .
+000148
+000149        *-------------------------------------------------------
+000150        * 400-READ-RECORD : 1件READ＋EOFフラグ制御
+000151        *-------------------------------------------------------
+000152         400-READ-RECORD.
+000153             READ IN-F
+000154                AT END
+000155                   MOVE 1 TO EOF-FLG
+000156             END-READ
+GnuCOBOL 3.2.0          EX7_STRUCTURED.CBL                                            水 2 18 2026 10:37:00  Page 0004
+
+LINE    PG/LN  A...B............................................................SEQUENCE
+
+000157             EXIT PARAGRAPH
+000158             .
+000159
+000160         END PROGRAM BREAK-REPORT.
+000161
+GnuCOBOL 3.2.0          EX7_STRUCTURED.CBL                                            水 2 18 2026 10:37:00  Page 0005
+
+NAME                           DEFINED                                    REFERENCES
+
+IN-F                           8        15      60      143     153                                            x4
+IN-REC                         16     referenced by child
+IN-KBN                         17       66      88      96      126                                            x4
+IN-ITEM-NAME                   18       97                                                                     x1
+IN-AMOUNT                      19       98      105     106                                                    x3
+
+OUT-F                          10       21     *61     *99     *120    *123    *141     143                    x7
+OUT-REC                        22      *99     *120    *122     123    *141                                    x5
+
+EOF-FLG                        25       65      76     *155                                                    x3
+OLD-KBN                        27      *66      88     *126                                                    x3
+SUB-TOTAL                      29      *105     119    *125                                                    x3
+GRAND-TOTAL                    30      *106     140                                                            x2
+DETAIL-REC                     33       99                                                                     x1
+OUT-KBN                        34      *96                                                                     x1
+OUT-ITEM                       35      *97                                                                     x1
+OUT-PRICE                      37      *98                                                                     x1
+SUB-TOTAL-REC                  40       120     141                                                            x2
+LBL-TEXT                       41      *118    *139                                                            x2
+OUT-SUB-TOT                    43      *119    *140                                                            x2
+
+GnuCOBOL 3.2.0          EX7_STRUCTURED.CBL                                            水 2 18 2026 10:37:00  Page 0006
+
+LABEL                          DEFINED                                    REFERENCES
+
+E BREAK__REPORT                46
+S MAIN-SECTION                 46     not referenced
+P 100-INIT                     59       50                                                                     x1
+P 200-PROCESS-LOOP             75       51                                                                     x1
+P 210-CHECK-BREAK              87       77                                                                     x1
+P 220-WRITE-DETAIL             95       78                                                                     x1
+P 230-ACCUMULATE               104      79                                                                     x1
+P 240-READ-NEXT                111      80                                                                     x1
+P 250-WRITE-SUBTOTAL           117      89      136                                                            x2
+P 300-FINALIZE                 134      52                                                                     x1
+P 400-READ-RECORD              152      63      112                                                            x2
+
+0 warnings in compilation group
+0 errors in compilation group

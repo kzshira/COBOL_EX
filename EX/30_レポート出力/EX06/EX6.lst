@@ -1,0 +1,120 @@
+GnuCOBOL 3.2.0          C:\COBOL\EX\EX6.CBL                                           金 12 19 2025 17:51:20  Page 0001
+
+LINE    PG/LN  A...B............................................................SEQUENCE
+
+000001         IDENTIFICATION DIVISION.
+000002         PROGRAM-ID. REPORT-GEN.
+000003
+000004         ENVIRONMENT DIVISION.
+000005         INPUT-OUTPUT SECTION.
+000006         FILE-CONTROL.
+000007             SELECT IN-F  ASSIGN TO "SALES.TXT"
+000008                 ORGANIZATION IS LINE SEQUENTIAL.
+000009             SELECT OUT-F ASSIGN TO "REPORT.TXT"
+000010                 ORGANIZATION IS LINE SEQUENTIAL.
+000011
+000012         DATA DIVISION.
+000013         FILE SECTION.
+000014         FD  IN-F.
+000015         01  IN-REC.
+000016             05  IN-ITEM-NAME  PIC X(05).
+000017             05  IN-AMOUNT     PIC 9(06).
+000018
+000019         FD  OUT-F.
+000020         01  OUT-REC           PIC X(30).
+000021
+000022         WORKING-STORAGE SECTION.
+000023         01  EOF-FLG           PIC 9(01) VALUE 0.
+000024         01  TOTAL-AMOUNT      PIC 9(09) VALUE 0.
+000025
+000026        * --- 出力レイアウトの定義 ---
+000027         01  HEADER-REC.
+000028             05  FILLER        PIC X(10) VALUE "ITEM  NAME".
+000029             05  FILLER        PIC X(05) VALUE SPACES.
+000030             05  FILLER        PIC X(10) VALUE "PRICE".
+000031
+000032         01  DETAIL-REC.
+000033             05  OUT-ITEM-NAME PIC X(05).
+000034             05  FILLER        PIC X(05) VALUE " --- ".
+000035             05  OUT-AMOUNT    PIC ZZZ,ZZ9.
+000036             05  FILLER        PIC X(04) VALUE " YEN".
+000037
+000038         01  FOOTER-REC.
+000039             05  FILLER        PIC X(10) VALUE "**********".
+000040         01  TOTAL-REC.
+000041             05  FILLER        PIC X(10) VALUE "TOTAL:    ".
+000042             05  OUT-TOTAL     PIC ZZ,ZZZ,ZZ9.
+000043             05  FILLER        PIC X(04) VALUE " YEN".
+000044
+000045         PROCEDURE DIVISION.
+000046         MAIN-RTN.
+000047             OPEN INPUT IN-F OUTPUT OUT-F.
+000048
+000049        * 1. ヘッダーの書き出し
+000050             WRITE OUT-REC FROM HEADER-REC.
+000051             MOVE ALL "-" TO OUT-REC.
+000052             WRITE OUT-REC.
+GnuCOBOL 3.2.0          C:\COBOL\EX\EX6.CBL                                           金 12 19 2025 17:51:20  Page 0002
+
+LINE    PG/LN  A...B............................................................SEQUENCE
+
+000053
+000054        * 2. 明細の処理
+000055             PERFORM READ-RTN.
+000056             PERFORM UNTIL EOF-FLG = 1
+000057                 MOVE IN-ITEM-NAME TO OUT-ITEM-NAME
+000058                 MOVE IN-AMOUNT    TO OUT-AMOUNT
+000059
+000060        * FROM句を使って、定義したレイアウトで書き出す
+000061                 WRITE OUT-REC FROM DETAIL-REC
+000062
+000063                 ADD IN-AMOUNT TO TOTAL-AMOUNT
+000064                 PERFORM READ-RTN
+000065             END-PERFORM.
+000066
+000067        * 3. フッター（合計）の書き出し
+000068             WRITE OUT-REC FROM FOOTER-REC.
+000069             MOVE TOTAL-AMOUNT TO OUT-TOTAL.
+000070             WRITE OUT-REC FROM TOTAL-REC.
+000071
+000072             CLOSE IN-F OUT-F.
+000073             DISPLAY "REPORT GENERATED: report.txt".
+000074             STOP RUN.
+000075
+000076         READ-RTN.
+000077             READ IN-F AT END MOVE 1 TO EOF-FLG END-READ.
+GnuCOBOL 3.2.0          C:\COBOL\EX\EX6.CBL                                           金 12 19 2025 17:51:20  Page 0003
+
+NAME                           DEFINED                                    REFERENCES
+
+IN-F                           7        14      47      72      77                                             x4
+IN-REC                         15     referenced by child
+IN-ITEM-NAME                   16       57                                                                     x1
+IN-AMOUNT                      17       58      63                                                             x2
+
+OUT-F                          9        19     *47     *50     *52     *61     *68     *70      72             x8
+OUT-REC                        20      *50     *51      52     *61     *68     *70                             x6
+
+EOF-FLG                        23       56     *77                                                             x2
+TOTAL-AMOUNT                   24      *63      69                                                             x2
+HEADER-REC                     27       50                                                                     x1
+DETAIL-REC                     32       61                                                                     x1
+OUT-ITEM-NAME                  33      *57                                                                     x1
+OUT-AMOUNT                     35      *58                                                                     x1
+FOOTER-REC                     38       68                                                                     x1
+TOTAL-REC                      40       70                                                                     x1
+OUT-TOTAL                      42      *69                                                                     x1
+
+GnuCOBOL 3.2.0          C:\COBOL\EX\EX6.CBL                                           金 12 19 2025 17:51:20  Page 0004
+
+LABEL                          DEFINED                                    REFERENCES
+
+E REPORT__GEN                  46
+P MAIN-RTN                     46     not referenced
+P READ-RTN                     76       55      64                                                             x2
+GnuCOBOL 3.2.0          C:\COBOL\EX\EX6.CBL                                           金 12 19 2025 17:51:20  Page 0005
+
+command line:
+  C:\msys64\ucrt64\bin\cobc.exe -x -T EX6.lst -X -ftcmd -o EX6.exe C:\COBOL\EX\EX6.CBL
+0 warnings in compilation group
+0 errors in compilation group

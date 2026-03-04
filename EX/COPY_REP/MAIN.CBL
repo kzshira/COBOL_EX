@@ -1,0 +1,11 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAIN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY COPY_A REPLACING ==@RECNAME@== BY ==YY==.
+       PROCEDURE DIVISION.
+        *>    MOVE "COPY TEST 2" TO ITEM-DATA-3.
+        *>    DISPLAY "ITEM-DATA-3 : "ITEM-DATA-3.
+           DISPLAY "ITEM-DATA-3 : ".
+           STOP RUN.
+       

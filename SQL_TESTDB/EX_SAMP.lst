@@ -1,0 +1,100 @@
+GnuCOBOL 3.2.0          EX_SAMP.cbl                                                   金 2 27 2026 16:29:31  Page 0001
+
+LINE    PG/LN  A...B............................................................SEQUENCE
+
+000001         IDENTIFICATION DIVISION.
+000002         PROGRAM-ID. SQLSAMPLE.
+000003
+000004         DATA DIVISION.
+000005         WORKING-STORAGE SECTION.
+000006
+000007         EXEC SQL INCLUDE SQLCA END-EXEC.
+error: syntax error, unexpected Word or Literal, expecting .
+error: PROCEDURE DIVISION header missing
+error: syntax error, unexpected Identifier
+error: syntax error, unexpected Identifier, expecting SECTION or .
+error: syntax error, unexpected Identifier, expecting SECTION or .
+error: syntax error, unexpected PROCEDURE
+error: syntax error, unexpected *
+error: 'SQLCODE' is not defined
+error: syntax error, unexpected *
+error: 'WS-PRODUCT-ID' is not defined
+error: 'WS-PRODUCT-NAME' is not defined
+error: syntax error, unexpected *
+000008
+000009         01  WS-PRODUCT-ID     PIC S9(9) COMP-5.
+000010         01  WS-PRODUCT-NAME   PIC X(100).
+000011         01  WS-DSN            PIC X(30) VALUE "MYDB".
+000012        *01  WS-USER           PIC X(30) VALUE "sa".
+000013        *01  WS-PASS           PIC X(30) VALUE "password".
+000014
+000015         PROCEDURE DIVISION.
+000016
+000017         * 接続
+000018             EXEC SQL
+000019                 CONNECT TO :WS-DSN
+000020        *        USER :WS-USER
+000021        *        USING :WS-PASS
+000022             END-EXEC.
+000023
+000024             IF SQLCODE NOT = 0
+000025                 DISPLAY "CONNECT ERROR: " SQLCODE
+000026                 STOP RUN
+000027             END-IF.
+000028
+000029         * SELECT
+000030             EXEC SQL
+000031                 SELECT PRODUCT_ID, PRODUCT_NAME
+000032                 INTO :WS-PRODUCT-ID, :WS-PRODUCT-NAME
+000033                 FROM EX_PRODUCTS
+000034                 WHERE PRODUCT_ID = 101
+000035             END-EXEC.
+000036
+000037             IF SQLCODE = 0
+000038                 DISPLAY "ID   : " WS-PRODUCT-ID
+000039                 DISPLAY "NAME : " WS-PRODUCT-NAME
+000040             ELSE
+GnuCOBOL 3.2.0          EX_SAMP.cbl                                                   金 2 27 2026 16:29:31  Page 0002
+
+LINE    PG/LN  A...B............................................................SEQUENCE
+
+000041                 DISPLAY "NOT FOUND OR ERROR: " SQLCODE
+000042             END-IF.
+000043
+000044         * 切断
+000045             EXEC SQL
+000046                 DISCONNECT CURRENT
+000047             END-EXEC.
+000048
+000049             STOP RUN.
+GnuCOBOL 3.2.0          EX_SAMP.cbl                                                   金 2 27 2026 16:29:31  Page 0003
+
+NAME                           DEFINED                                    REFERENCES
+
+      No fields defined.
+
+GnuCOBOL 3.2.0          EX_SAMP.cbl                                                   金 2 27 2026 16:29:31  Page 0004
+
+LABEL                          DEFINED                                    REFERENCES
+
+E SQLSAMPLE                    7
+
+GnuCOBOL 3.2.0          EX_SAMP.cbl                                                   金 2 27 2026 16:29:31  Page 0005
+
+Error/Warning summary:
+
+EX_SAMP.cbl:7: error: syntax error, unexpected Word or Literal, expecting .
+EX_SAMP.cbl:7: error: PROCEDURE DIVISION header missing
+EX_SAMP.cbl:7: error: syntax error, unexpected Identifier
+EX_SAMP.cbl:10: error: syntax error, unexpected Identifier, expecting SECTION or .
+EX_SAMP.cbl:11: error: syntax error, unexpected Identifier, expecting SECTION or .
+EX_SAMP.cbl:15: error: syntax error, unexpected PROCEDURE
+EX_SAMP.cbl:17: error: syntax error, unexpected *
+EX_SAMP.cbl:24: error: 'SQLCODE' is not defined
+EX_SAMP.cbl:29: error: syntax error, unexpected *
+EX_SAMP.cbl:38: error: 'WS-PRODUCT-ID' is not defined
+EX_SAMP.cbl:39: error: 'WS-PRODUCT-NAME' is not defined
+EX_SAMP.cbl:44: error: syntax error, unexpected *
+
+0 warnings in compilation group
+12 errors in compilation group

@@ -1,0 +1,50 @@
+GnuCOBOL 3.2.0          EX01.CBL                                                      月 3 02 2026 15:51:11  Page 0001
+
+LINE    PG/LN  A...B............................................................SEQUENCE
+
+000001        * 課題内容： 商品単価（1,200円）と数量（3個）を定義し、
+000002        * 消費税（10%）を含めた合計金額を算出。結果を「1,234」のように
+000003        * カンマ編集して表示してください。
+000004         IDENTIFICATION DIVISION.
+000005         PROGRAM-ID. EX01.
+000006
+000007         DATA DIVISION.
+000008         WORKING-STORAGE SECTION.
+000009        * 計算用変数
+000010         01  PRICE       PIC 9(07) VALUE 1200.
+000011         01  QUANTITY    PIC 9(03) VALUE 3.
+000012         01  TAX-RATE    PIC V99   VALUE .10.
+000013         01  WK-TOTAL    PIC 9(09) VALUE 0.
+000014        * 表示用変数（編集記号：カンマ区切り）
+000015         01  DISP-TOTAL  PIC ZZZ,ZZZ,ZZ9.
+000016
+000017         PROCEDURE DIVISION.
+000018         MAIN-RTN.
+000019        * 1. 税抜き合計を計算
+000020             MULTIPLY PRICE BY QUANTITY GIVING WK-TOTAL.
+000021        * 2. 消費税を加算 (1.10を掛ける)
+000022             COMPUTE WK-TOTAL = WK-TOTAL * (1 + TAX-RATE).
+000023        * 3. 編集用変数に代入（ここでカンマが付与される）
+000024             MOVE WK-TOTAL TO DISP-TOTAL.
+000025
+000026             DISPLAY "TOTAL AMOUNT: " DISP-TOTAL " YEN".
+000027             STOP RUN.
+GnuCOBOL 3.2.0          EX01.CBL                                                      月 3 02 2026 15:51:11  Page 0002
+
+NAME                           DEFINED                                    REFERENCES
+
+PRICE                          10       20                                                                     x1
+QUANTITY                       11       20                                                                     x1
+TAX-RATE                       12       22                                                                     x1
+WK-TOTAL                       13      *20     *22      24                                                     x3
+DISP-TOTAL                     15      *24      26                                                             x2
+
+GnuCOBOL 3.2.0          EX01.CBL                                                      月 3 02 2026 15:51:11  Page 0003
+
+LABEL                          DEFINED                                    REFERENCES
+
+E EX01                         18
+P MAIN-RTN                     18     not referenced
+
+0 warnings in compilation group
+0 errors in compilation group

@@ -1,0 +1,39 @@
+GnuCOBOL 3.2.0          C:\COBOL\loop.cbl                                             金 12 19 2025 17:44:09  Page 0001
+
+LINE    PG/LN  A...B............................................................SEQUENCE
+
+000001         IDENTIFICATION DIVISION.
+000002         PROGRAM-ID.loop.
+000003         DATA DIVISION.
+000004         WORKING-STORAGE SECTION.
+000005         01 I PIC 9(2).
+000006         01 CNT PIC 9(2).
+000007         PROCEDURE DIVISION.
+000008             MOVE 0 TO I
+000009             MOVE 0 TO CNT
+000010             PERFORM UNTIL I >= 10
+000011                 ADD 1 TO I
+000012                 ADD I TO CNT
+000013                 DISPLAY "I=" I ", CNT=" CNT
+000014             END-PERFORM.
+000015             DISPLAY "CNT=" CNT
+000016             STOP RUN.
+000017
+GnuCOBOL 3.2.0          C:\COBOL\loop.cbl                                             金 12 19 2025 17:44:09  Page 0002
+
+NAME                           DEFINED                                    REFERENCES
+
+I                              5       *8       10     *11      12      13                                     x5
+CNT                            6       *9      *12      13      15                                             x4
+
+GnuCOBOL 3.2.0          C:\COBOL\loop.cbl                                             金 12 19 2025 17:44:09  Page 0003
+
+LABEL                          DEFINED                                    REFERENCES
+
+E loop                         8
+GnuCOBOL 3.2.0          C:\COBOL\loop.cbl                                             金 12 19 2025 17:44:09  Page 0004
+
+command line:
+  C:\msys64\ucrt64\bin\cobc.exe -x -T loop.lst -X -ftcmd -o loop.exe C:\COBOL\loop.cbl
+0 warnings in compilation group
+0 errors in compilation group
